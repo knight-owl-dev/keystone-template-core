@@ -1,0 +1,7 @@
+# Decorative scene break between sections. Empty divs produce a default
+# "* * *" ornament; content divs preserve whatever the author writes.
+# Custom ornaments are best supplied by a shortcut's template.
+# No attributes.
+scene-break:
+  class: ks-scene-break
+  forms: [div]

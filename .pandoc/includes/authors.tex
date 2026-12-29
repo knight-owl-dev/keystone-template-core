@@ -1,0 +1,26 @@
+% =====================================================================
+% authors.tex — The line naming a PDF's authors (PDF only)
+%
+%   \keystoneauthorseparator  between two names
+%   \xmpcomma                 a comma in a name; hyperxmp's own where it is loaded
+%
+% Input by document-properties.lua; lib/document-properties.lua writes the line.
+%
+% The PDF keeps the line in two places. In the Info dictionary it is text, with
+% semicolons between the names. For the XMP packet, hyperxmp starts a new name at
+% each comma but \xmpcomma, so the separator is a comma there (jgm/pandoc#12307).
+%
+% While hyperxmp reads the line for the packet, \xmpcomma is the same as its
+% \hyxmp@comma (hyperxmp.sty, v5.13), which tells the separator which to print.
+% The keywords runtime test checks both places.
+%
+% Both commands are expandable: hyperref writes the line as plain text.
+% =====================================================================
+% cspell:ignore hyxmp
+\makeatletter
+\ExplSyntaxOn
+\ProvideExpandableDocumentCommand \xmpcomma { } { , }
+\NewExpandableDocumentCommand \keystoneauthorseparator { }
+  { \cs_if_eq:NNTF \xmpcomma \hyxmp@comma { , } { ; } \c_space_tl }
+\ExplSyntaxOff
+\makeatother

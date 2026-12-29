@@ -1,0 +1,12 @@
+# Conditional horizontal rule, for composed shortcuts like pullquote to
+# toggle decorative borders.
+#
+# Attributes:
+#   style — whether a thin line renders
+rule:
+  class: ks-rule
+  forms: [div]
+  interface:
+    style:
+      bind: class.style
+      accepts: ks-rule@style

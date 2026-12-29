@@ -1,0 +1,157 @@
+% =====================================================================
+% boxed-text.tex — Highlight, underline and strike drawn on a box (PDF only)
+%
+%   \keystoneboxedhl{<text>}  \keystoneboxedul{<text>}  \keystoneboxedst{<text>}
+%   \keystonekeepunderline     underlines in larger text go where this text's would
+%
+% For text in a running head that no filter can split into words: what LaTeX fills
+% in itself, such as a chapter's title, and what a mark holds. It breaks only when
+% it is wider than the head. Each takes any text, another of the three included.
+% Input by finalize-ruled-text.lua; lib/ruled-text/boxes.lua writes them.
+%
+% ruled-text.tex draws with the measures and the rule here, and reads a paragraph's
+% lines the same way.
+%
+% A rule is a line drawn on text, TeX's word for it; "line" is a line of text.
+% =====================================================================
+% cspell:ignore hlcolor parfillskip rightskip sethlcolor
+\ExplSyntaxOn
+
+% An author can set the highlight's color with the soul package's \sethlcolor, which
+% keeps it in \SOUL@hlcolor (tex/generic/soul/soul-ori.sty, v3.2).
+\cs_new_protected:Npn \__keystone_highlight_color:n #1
+  { \cs_if_exist_use:cF { SOUL@hlcolor } { \textcolor { yellow } } {#1} }
+
+% An underline's height and depth. \keystonekeepunderline fixes them at this font's, for
+% larger text on the same line, such as a drop cap.
+\tl_new:N \l__keystone_underline_tl
+\tl_set:Nn \l__keystone_underline_tl { { -.65ex } { .75ex } }
+\NewDocumentCommand \keystonekeepunderline { }
+  {
+    \tl_set:Ne \l__keystone_underline_tl
+      { { \dim_eval:n { -.65ex } } { \dim_eval:n { .75ex } } }
+  }
+
+% Calls #2 with the color, height and depth of style #1's rule.
+\cs_new_protected:Npn \__keystone_measures:nN #1#2
+  {
+    \str_case:nn {#1}
+      {
+        { hl } { #2 { \__keystone_highlight_color:n } { 1.75ex } { .75ex } }
+        { ul } { \exp_last_unbraced:Nno #2 { \use:n } \l__keystone_underline_tl }
+        { st } { #2 { \use:n } { .55ex } { -.45ex } }
+      }
+  }
+
+% A rule as wide as \l__keystone_width_dim, taking no room.
+\dim_new:N \l__keystone_width_dim
+\cs_new_protected:Npn \__keystone_draw_rule:nnn #1#2#3
+  {
+    \hbox_overlap_right:n
+      { #1 { \vrule height \dim_eval:n {#2} depth \dim_eval:n {#3} width \l__keystone_width_dim } }
+  }
+
+% Runs #2 for each line of the paragraph in box #1, from the last: TeX takes a box
+% apart from its end only. The line is in \g__keystone_line_box, and the penalty TeX
+% put under it in \g__keystone_line_penalty_int.
+\box_new:N \g__keystone_line_box
+\int_new:N \g__keystone_line_penalty_int
+\cs_new_protected:Npn \__keystone_each_line:Nn #1#2
+  {
+    \__keystone_take_last_line:N #1
+    \bool_until_do:nn { \box_if_empty_p:N \g__keystone_line_box }
+      {
+        #2
+        \__keystone_take_last_line:N #1
+      }
+  }
+\cs_new_protected:Npn \__keystone_take_last_line:N #1
+  {
+    \vbox_set:Nn #1
+      {
+        \vbox_unpack_drop:N #1
+        \unskip
+        \int_gset:Nn \g__keystone_line_penalty_int { \lastpenalty }
+        \unpenalty
+        \box_gset_to_last:N \g__keystone_line_box
+      }
+  }
+
+\NewDocumentCommand \keystoneboxedhl { m } { \__keystone_box_text:nn { hl } {#1} }
+\NewDocumentCommand \keystoneboxedul { m } { \__keystone_box_text:nn { ul } {#1} }
+\NewDocumentCommand \keystoneboxedst { m } { \__keystone_box_text:nn { st } {#1} }
+
+\box_new:N \l__keystone_text_box
+\cs_new_protected:Npn \__keystone_box_text:nn #1#2
+  {
+    \mode_leave_vertical:
+    \group_begin:
+      \hbox_set:Nn \l__keystone_text_box {#2}
+      \dim_compare:nNnTF { \box_wd:N \l__keystone_text_box } > \hsize
+        { \__keystone_draw_wrapped:nn {#1} {#2} }
+        { \__keystone_draw_text:n {#1} }
+    \group_end:
+  }
+
+% Style #1's rule and the text in \l__keystone_text_box. The highlight goes under the
+% text. The other rules go over it, or a highlight inside the text would hide them.
+\cs_new_protected:Npn \__keystone_draw_text:n #1
+  {
+    \hbox:n
+      {
+        \dim_set:Nn \l__keystone_width_dim { \box_wd:N \l__keystone_text_box }
+        \str_if_eq:nnTF {#1} { hl }
+          {
+            \__keystone_measures:nN {#1} \__keystone_draw_rule:nnn
+            \box_use:N \l__keystone_text_box
+          }
+          {
+            \hbox_overlap_right:n { \box_use:N \l__keystone_text_box }
+            \__keystone_measures:nN {#1} \__keystone_draw_rule:nnn
+            \skip_horizontal:N \l__keystone_width_dim
+          }
+      }
+  }
+
+% Text wider than the head is set as a paragraph, then drawn a line at a time. What is
+% drawn collects in \l__keystone_drawn_box.
+\box_new:N \l__keystone_paragraph_box
+\box_new:N \l__keystone_drawn_box
+\cs_new_protected:Npn \__keystone_draw_wrapped:nn #1#2
+  {
+    \__keystone_set_paragraph:n {#2}
+    \hbox_set:Nn \l__keystone_drawn_box { }
+    \__keystone_each_line:Nn \l__keystone_paragraph_box
+      { \__keystone_add_drawn_line:n {#1} }
+    \hbox_unpack_drop:N \l__keystone_drawn_box
+    \spacefactor 1000 \scan_stop: % as after a single box, for the space that follows
+  }
+
+% Its spaces don't shrink: a line is drawn at its natural width, which has to fit.
+\cs_new_protected:Npn \__keystone_set_paragraph:n #1
+  {
+    \vbox_set:Nn \l__keystone_paragraph_box
+      {
+        \skip_zero:N \leftskip
+        \skip_set:Nn \rightskip { 0pt plus 1fil }
+        \skip_zero:N \parfillskip
+        \skip_set:Nn \spaceskip { \fontdimen2\font }
+        \noindent #1 \tex_par:D
+      }
+  }
+
+% Draws \g__keystone_line_box ahead of the lines drawn so far, with a forced break
+% between.
+\cs_new_protected:Npn \__keystone_add_drawn_line:n #1
+  {
+    \hbox_set:Nn \l__keystone_text_box
+      { \hbox_unpack_drop:N \g__keystone_line_box \unskip \unskip }
+    \hbox_set:Nn \l__keystone_drawn_box
+      {
+        \__keystone_draw_text:n {#1}
+        \dim_compare:nNnT { \box_wd:N \l__keystone_drawn_box } > \c_zero_dim
+          { \penalty -10000 \scan_stop: }
+        \hbox_unpack_drop:N \l__keystone_drawn_box
+      }
+  }
+\ExplSyntaxOff

@@ -1,0 +1,18 @@
+# Enlarged initial letter at chapter or section openings. Div syntax
+# extracts the first character automatically; span syntax ([T]{.dropcap})
+# gives explicit control over which letter is enlarged.
+#
+# Attributes:
+#   font-family — a decorative font for the drop cap letter alone (PDF + EPUB)
+#   lines       — how many lines the drop cap spans
+dropcap:
+  class: ks-dropcap
+  forms: [div, span]
+  interface:
+    font-family:
+      bind: class.font-family
+      accepts: ks-dropcap@font-family
+    lines:
+      bind: class.lines
+      accepts: ks-dropcap@lines
+      default: 3

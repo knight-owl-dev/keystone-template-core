@@ -1,0 +1,24 @@
+# vendored.txt — The font files and licenses carried here, which TeX Live doesn't have
+#
+# One row per file under vendored/, which is laid out as TeX Live's own tree: the
+# package the file belongs to, its path, and the SHA-256 of its bytes. README.md in
+# this directory owns when a file is carried, and how the build reads it.
+#
+# `#` comments and blank lines are ignored.
+
+# The package's README states the LPPL, but the font is under the OFL. This is the
+# full text its own notice holds.
+fourier           doc/fonts/fourier/OFL.txt                                            4aa22eb6815a79020901adac5355d6db0724e6a1482ed3f381d94e4fc72169e5
+
+# Two flower fonts, from revision 78931 (snapshot 2026/10/19). Revision 80786 has
+# neither: their license isn't a free one. LICENSE.txt is copied from the fonts' own
+# license field. The COPYING the package had is another font's.
+imfellenglish     doc/fonts/imfellenglish/LICENSE.txt                                  a51f598ea857d3a7784bcb0cf974e7002972a9c40427853cdb1b1888660aa08e
+imfellenglish     fonts/opentype/iginomarini/imfellenglish/FeFlow1.otf                 eb9edf6d02e203f83dc9e79740dc22f107a2dcc886759268ae2e23a42e02fb97
+imfellenglish     fonts/opentype/iginomarini/imfellenglish/FeFlow2.otf                 603c38b125d413ecdd583873ffb79275c1ddc56508aac9a496eef2b59b76c35c
+
+# An ornament font TeX Live never had: `full/otf` and the OFL.txt of the release
+# https://github.com/notofonts/symbols/releases/tag/NotoSansSymbols2-v2.008. `full`
+# has letters and punctuation too, which `unhinted` leaves out.
+notosanssymbols2  doc/fonts/notosanssymbols2/OFL.txt                                   b118dd41337806a5d4797052c77caf3bd096aed783e5eb21b4d11154351e1ac0
+notosanssymbols2  fonts/opentype/google/notosanssymbols2/NotoSansSymbols2-Regular.otf  cc4939dfaa7cf72a22bfff9ae3197ef58bf7d5b19e0a8049d86808878c5e8457

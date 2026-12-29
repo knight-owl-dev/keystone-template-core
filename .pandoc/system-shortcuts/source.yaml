@@ -1,0 +1,14 @@
+# Attribution line with em-dash prefix, right-aligned and upright. A
+# template wanting the line optional embeds optional-source, which renders
+# nothing without a text.
+#
+# Attributes:
+#   text — the attribution, a line of Markdown (e.g. author name)
+source:
+  class: ks-source
+  forms: [div]
+  interface:
+    text:
+      bind: class.content
+      accepts: nonblank
+      required: true

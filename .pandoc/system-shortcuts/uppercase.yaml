@@ -1,0 +1,7 @@
+# Sets text in capitals: `[{chapter}]{.uppercase}` in header or footer text, or
+# a passage of the manuscript. Code, math, notes and bare addresses stay as
+# typed. No attributes — see
+# https://keystone.knight-owl.dev/writing/typography/#capitals.
+uppercase:
+  class: ks-uppercase
+  forms: [div, span]

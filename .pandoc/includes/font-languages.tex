@@ -1,0 +1,50 @@
+% =====================================================================
+% font-languages.tex — Fonts told the language they set (PDF only)
+%
+% settle-languages.lua inputs this in a document with a language its fonts must be
+% told of (Locale.fontspec_language). babel's \babelfont tells the main, sans
+% and code fonts; the command here tells one a `font` element names, which
+% babel leaves alone.
+% cspell:ignore inlanguage babelfont addto savevariable generateactualtext
+% =====================================================================
+\makeatletter
+\ExplSyntaxOn
+
+% \keystonefontinlanguage{<babel's name>}{<fontspec's name>}{<command>}[<options>]{<file>}
+%
+% While babel is in the language, <command> selects a copy of its font told of
+% it. babel puts the command back on leaving.
+\NewDocumentCommand \keystonefontinlanguage { m m m O{} m }
+  {
+    \exp_args:Nc \__keystone_tell_font:NNnnnn
+      { \token_to_str:N #3 @ #1 } % the copy
+      #3 {#1} {#2} {#4} {#5}
+  }
+
+% {<copy>}{<command>}{<babel's name>}{<fontspec's name>}{<options>}{<file>}
+\cs_new_protected:Npn \__keystone_tell_font:NNnnnn #1#2#3#4#5#6
+  {
+    \newfontfamily #1 [ #5, Language = #4 ] {#6}
+    \exp_args:Nc \addto { extras #3 }
+      {
+        \babel@save #2
+        \cs_set_eq:NN #2 #1
+      }
+  }
+
+% \keystonecopiedastyped{<babel's name>}
+%
+% The PDF keeps the letters typed in the language beside the glyphs drawn, for
+% copying and search: Libertine's glyph for a small cap i with its dot calls
+% itself a j.
+\NewDocumentCommand \keystonecopiedastyped { m }
+  {
+    \exp_args:Nc \addto { extras #1 }
+      {
+        \babel@savevariable \XeTeXgenerateactualtext
+        \int_set:Nn \XeTeXgenerateactualtext { 1 }
+      }
+  }
+
+\ExplSyntaxOff
+\makeatother

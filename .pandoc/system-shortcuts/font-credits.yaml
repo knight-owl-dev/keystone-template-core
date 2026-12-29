@@ -1,0 +1,8 @@
+# Prints the credit each of the book's fonts asks for, in the wording its font
+# registry entry holds under main.credit; nothing when no font asks for one.
+# The build warns when a book leaves out a credit it owes — see
+# https://keystone.knight-owl.dev/writing/ornaments/#crediting-a-font.
+# Always used as an empty div. No attributes.
+font-credits:
+  class: ks-font-credits
+  forms: [div]

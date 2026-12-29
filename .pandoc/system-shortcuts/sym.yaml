@@ -1,0 +1,21 @@
+# Renders a run in Latin Modern Math, the shipped comprehensive math/symbol
+# font, for characters the body font lacks (e.g. ≫ U+226B, ⩽, ∀, ℵ), as in
+# [≫]{.sym}. It is .font preset to the symbol face;
+# override family or size as with .font.
+#
+# Per-format rendering: https://keystone.knight-owl.dev/shortcuts/reference/#sym
+#
+# Attributes:
+#   family — override the fallback family
+#   size   — a LaTeX size name
+sym:
+  class: ks-font
+  forms: [div, span]
+  interface:
+    family:
+      bind: class.family
+      accepts: ks-font@family
+      default: latin-modern-math
+    size:
+      bind: class.size
+      accepts: ks-font@size

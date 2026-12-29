@@ -1,0 +1,32 @@
+# Styled callout with a colored left border and background tint.
+#
+# Attributes:
+#   border — whether the left border draws
+#   color  — overrides the type's accent color
+#   title  — a line of Markdown; defaults to the type in the book's language;
+#            empty string suppresses the title
+#   type   — the callout's kind, which sets its colors and default title
+#
+# The handler reads the template's shape: the title's div, then the content's.
+aside:
+  class: ks-aside
+  forms: [div]
+  interface:
+    border:
+      bind: class.border
+      accepts: ks-aside@border
+    color:
+      bind: class.color
+      accepts: ks-aside@color
+    title:
+      bind: title.content
+    type:
+      bind: class.type
+      accepts: ks-aside@type
+      default: note
+  content: slot
+  body: |
+    ::: {.container as=title}
+    :::
+    ::: slot
+    :::

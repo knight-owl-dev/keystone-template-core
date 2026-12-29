@@ -1,0 +1,12 @@
+# Attribution line with em-dash prefix, for templates: renders nothing when
+# text is absent, so a composed shortcut's attribution stays optional.
+# source takes the same line with its text required.
+#
+# Attributes:
+#   text — the attribution, a line of Markdown (e.g. author name)
+optional-source:
+  class: ks-source
+  forms: [div]
+  interface:
+    text:
+      bind: class.content

@@ -1,0 +1,17 @@
+# Includes content only when one of the requested build symbols is defined;
+# strips it otherwise. Symbols are build configuration (declared in
+# project.conf, selected with `make publish using=<name>`), not document
+# metadata — see https://keystone.knight-owl.dev/writing/conditional-content/.
+#
+# Attributes:
+#   symbol — one or more whitespace-separated symbols (OR-combined); the
+#            content is kept when ANY is defined. Required — a bare ifdef is
+#            an error.
+ifdef:
+  class: ks-ifdef
+  forms: [div, span]
+  interface:
+    symbol:
+      bind: class.symbol
+      accepts: ks-ifdef@symbol
+      required: true

@@ -1,0 +1,274 @@
+% =====================================================================
+% endnotes.tex — Set notes as endnotes, collected at the end (PDF only).
+%
+% Activated by keystone.lua only when note-placement settles to endnotes
+% (see inject_note_placement). Not loaded by any target yaml directly,
+% because an author can flip the choice for their own document.
+%
+% finalize-endnotes.lua leaves each note a note holding only Pandoc's
+% deferred-note mark, \pandocfootnotemark{<id>}, and sets its text,
+% \pandocfootnotetext{<id>}{...}, in the keystoneendnotes environment where
+% the notes collect. The writer still writes each note where it stood:
+% \footnote in running text, its own deferred pair in a table cell, a caption
+% or a definition term, and a heading's or caption's short form without it.
+% From \keystonesetendnotes, which opens the body, to \keystonesetfootnotes,
+% which follows the collection, its heading apart, those macros mean:
+%
+%   \footnote — one opening with a mark sets the mark; any other (hand-written
+%               LaTeX) stays a footnote.
+%   mark      — steps the endnote count and saves the number under <id>.
+%   text      — read as a group rather than an argument, so a code block
+%               can still set its lines. The writer's own pair around a mark
+%               joins the two; any other is an endnote, set under its mark's
+%               number.
+%
+% Metadata (a title, an abstract) is typeset before the body opens, so its
+% notes stay footnotes, read as the document's \footnote reads them; so do
+% those of the collection's heading and the bibliography's, which comes after.
+% Page footnotes take symbols, endnotes numbers, so the two never read alike.
+%
+% Where each note's mark and text land goes to endnote-pages.tex, input first,
+% for the running head.
+%
+% The marks and the notes' layout follow the endnotes package,
+% https://ctan.org/pkg/endnotes, the place to compare against.
+% =====================================================================
+\usepackage{zref-perpage}
+\makeatletter
+\ExplSyntaxOn
+
+% ── Count ──────────────────────────────────────────────────────────────
+% Numbers run through the document, as the package's do.
+\newcounter { keystoneendnote }
+
+% ── Page footnotes ─────────────────────────────────────────────────────
+% LaTeX's symbols, restarting on each page so two there never share one;
+% zref-perpage reads the page from the previous run. Past the ninth on a page
+% they cycle: (n-5)/9 rounds to the whole nines n-1 holds. A count of 0, a
+% text with no mark before it, sets none.
+\zmakeperpage { footnote }
+\cs_set:Npn \thefootnote
+  {
+    \int_compare:nNnT { \value { footnote } } > { 0 }
+      {
+        \@fnsymbol
+          { \int_eval:n { \value { footnote } - 9 * ( ( \value { footnote } - 5 ) / 9 ) } }
+      }
+  }
+
+% \maketitle ends by zeroing the count, for a body numbered apart from the
+% title's symbols. Here both take symbols, so an article's abstract, on the
+% title's page, goes on from the title's count. Read at the end of \@thanks, the
+% last of the title's notes; a title page of its own runs no \@maketitle, and
+% the next page starts afresh.
+\tl_new:N \g__keystone_title_count_tl
+\AddToHook { cmd/@maketitle/after }
+  { \tl_gput_right:Nn \@thanks { \__keystone_save_title_count: } }
+\AddToHook { cmd/maketitle/after }
+  {
+    \tl_if_empty:NF \g__keystone_title_count_tl
+      { \setcounter { footnote } { \g__keystone_title_count_tl } }
+  }
+\cs_new_protected:Npn \__keystone_save_title_count:
+  { \tl_gset:Ne \g__keystone_title_count_tl { \int_eval:n { \value { footnote } } } }
+
+% ── The mark ───────────────────────────────────────────────────────────
+% A number as the package's \@makeenmark sets it: a superscript in the
+% upright text font. The mark in running text, its number in the collection
+% and the note separator's comma all set through it.
+\cs_new_protected:Npn \__keystone_endnote_number:n #1
+  { \hbox:n { \@textsuperscript { \normalfont #1 } } }
+
+% The mark in running text, as the package's \@endnotemark: no break before
+% it, and the space factor kept across it (base-style.tex).
+\cs_new_protected:Npn \__keystone_draw_endnote_mark:n #1
+  {
+    \mode_leave_vertical:
+    \__keystone_keep_space_factor:n
+      {
+        \nobreak
+        \hbox:n
+          {
+            \__keystone_place_mark:n {#1}
+            \__keystone_endnote_number:n {#1}
+          }
+      }
+  }
+
+% Stands in for \pandocfootnotemark. Steps the count and saves the number under
+% the id for the text to find, in \g__keystone_endnote_<id>_tl. A mark set again
+% keeps its number: a run-in heading's is, its text first
+% (\keystoneheadingnotetext). Protected, so a moving argument (a contents line,
+% a running head) copies the macro as written rather than expanding it there.
+\cs_new_protected:Npn \__keystone_endnote_mark:n #1
+  {
+    \cs_if_exist:cF { g__keystone_endnote_ #1 _tl }
+      {
+        \stepcounter { keystoneendnote }
+        \tl_gset:ce { g__keystone_endnote_ #1 _tl } { \arabic { keystoneendnote } }
+      }
+    \__keystone_draw_endnote_mark:n { \use:c { g__keystone_endnote_ #1 _tl } }
+  }
+
+% caption sets a caption once in a box to measure it, then again for real.
+% In that trial a mark counts within the trial's group and saves nothing,
+% so the real one takes the same number; caption treats \endnotemark the
+% same way (\AtCaptionSingleLineCheck, below).
+\cs_new_protected:Npn \__keystone_trial_endnote_mark:n #1
+  {
+    \int_incr:N \c@keystoneendnote
+    \__keystone_draw_endnote_mark:n { \arabic { keystoneendnote } }
+  }
+
+% ── \footnote ──────────────────────────────────────────────────────────
+% A note the writer sets in running text arrives as \footnote{\pandocfootnotemark
+% {<id>}}. An argument opening with a mark sets it; any other, or a numbered
+% \footnote[<n>]{...}, goes to the footnote the document had.
+\NewDocumentCommand \__keystone_footnote:w { o +m }
+  {
+    \IfNoValueTF {#1}
+      {
+        \tl_if_head_eq_meaning:nNTF {#2} \pandocfootnotemark
+          {#2}
+          { \__keystone_page_footnote:w {#2} }
+      }
+      { \__keystone_page_footnote:w [#1] {#2} }
+  }
+
+% ── The text ───────────────────────────────────────────────────────────
+% Stands in for \pandocfootnotetext, whose text comes next in the document. It is
+% read as fancyvrb's \VerbatimFootnotes reads a footnote: \c_group_begin_token
+% opens a group, and the text's opening brace is taken as a token rather than as
+% the start of an argument, so the text's own closing brace ends the group.
+% Nothing is stored; each token is read as it is typeset, so a code block can
+% change category codes before its lines are read. The text's first token, past
+% any space, then tells its two kinds apart.
+\tl_new:N \l__keystone_endnote_id_tl
+\cs_new_protected:Npn \__keystone_endnote_text:n #1
+  {
+    \tl_set:Nn \l__keystone_endnote_id_tl {#1}
+    \c_group_begin_token
+    \peek_meaning_remove:NT \c_group_begin_token
+      {
+        \peek_remove_spaces:n
+          {
+            \peek_meaning:NTF \pandocfootnotemark
+              { \__keystone_name_endnote:Nn }
+              { \__keystone_start_endnote: }
+          }
+      }
+  }
+
+% The writer's own pair, from a table cell, a caption or a term (or one
+% finalize-confined.lua set after a confined place): its mark was set where
+% the note stood, and its text holds the endnote's mark, #1{#2}, which is never
+% set. The endnote's id takes the number the pair's mark saved, and the text sets
+% nothing.
+\cs_new_protected:Npn \__keystone_name_endnote:Nn #1#2
+  {
+    \tl_gset_eq:cc
+      { g__keystone_endnote_ #2 _tl }
+      { g__keystone_endnote_ \l__keystone_endnote_id_tl _tl }
+  }
+
+% An endnote: a paragraph opening with its number hung in the indent, as the
+% package's \enoteformat sets it. The paragraph ends at the next note's \par,
+% or at the end of the collection. Every note's mark is typeset before the
+% collection, so a missing number means something dropped the mark.
+\tl_new:N \l__keystone_endnote_number_tl
+\cs_new_protected:Npn \__keystone_start_endnote:
+  {
+    \cs_if_exist:cF { g__keystone_endnote_ \l__keystone_endnote_id_tl _tl }
+      { \__keystone_report_lost_mark: }
+    \tl_set:Ne \l__keystone_endnote_number_tl
+      { \use:c { g__keystone_endnote_ \l__keystone_endnote_id_tl _tl } }
+    \par
+    \__keystone_place_ahead:n { \l__keystone_endnote_number_tl }
+    \mode_leave_vertical:
+    \__keystone_place_start:n { \l__keystone_endnote_number_tl }
+    \hbox_overlap_left:n
+      { \__keystone_endnote_number:n { \l__keystone_endnote_number_tl } }
+  }
+\cs_new_protected:Npn \__keystone_report_lost_mark:
+  {
+    \PackageError { keystone }
+      { Endnote ~ \l__keystone_endnote_id_tl \c_space_tl has ~ no ~ mark }
+      {
+        Its ~ mark ~ was ~ never ~ typeset, ~ so ~ it ~ has ~ no ~ number: ~ LaTeX ~
+        the ~ note ~ sat ~ in, ~ a ~ handler's ~ raw ~ markup ~ say, ~ dropped ~ it.
+      }
+  }
+
+% ── The switch ─────────────────────────────────────────────────────────
+% finalize-endnotes.lua opens the body with it when there are notes. By then
+% hyperref has patched \footnote, and that version stays the footnote for
+% anything else, and the template has defined the pair this replaces.
+%
+% soul's \st, \ul and \hl, in an author's own LaTeX, split a \footnote they meet
+% into \footnotemark and \footnotetext, which would set the mark as a page
+% footnote; registered as a one-argument command, \footnote reaches the test
+% above instead. The note separator base-style.tex defines sets its comma as an
+% endnote's number, matching the marks it parts.
+%
+% The page's own meanings are saved once, as the body opens. \footnote's is a
+% plain copy, which goes into the contents file as \footnote; a command copy
+% would go in under its own name, which that file can't hold. Both switches set
+% globally: a chapter in another language is a LaTeX group, and one can run
+% inside it for what comes after.
+\NewDocumentCommand \keystonesetendnotes { }
+  {
+    \__keystone_save_page_notes:
+    \cs_gset_eq:NN \__keystone_note_mark:n \__keystone_endnote_number:n
+    \cs_gset_eq:NN \footnote \__keystone_footnote:w
+    \cs_gset_eq:NN \pandocfootnotemark \__keystone_endnote_mark:n
+    \cs_gset_eq:NN \pandocfootnotetext \__keystone_endnote_text:n
+  }
+\cs_new_protected:Npn \__keystone_save_page_notes:
+  {
+    \cs_gset_eq:NN \__keystone_save_page_notes: \prg_do_nothing:
+    \cs_gset_eq:NN \__keystone_page_note_mark:n \__keystone_note_mark:n
+    \cs_gset_eq:NN \__keystone_page_footnote:w \footnote
+    \cs_gset_eq:NN \__keystone_page_footnote_mark:n \pandocfootnotemark
+    \cs_gset_eq:NN \__keystone_page_footnote_text:n \pandocfootnotetext
+
+    \cs_if_exist:NT \AtCaptionSingleLineCheck
+      {
+        \AtCaptionSingleLineCheck
+          { \cs_set_eq:NN \pandocfootnotemark \__keystone_trial_endnote_mark:n }
+      }
+    \cs_if_exist:NT \soulregister { \soulregister { \footnote } { 7 } }
+  }
+
+% Puts back what the other replaced, once the notes are collected: a mark set
+% after them would come too late for its text.
+\NewDocumentCommand \keystonesetfootnotes { }
+  {
+    \cs_gset_eq:NN \__keystone_note_mark:n \__keystone_page_note_mark:n
+    \cs_gset_eq:NN \footnote \__keystone_page_footnote:w
+    \cs_gset_eq:NN \pandocfootnotemark \__keystone_page_footnote_mark:n
+    \cs_gset_eq:NN \pandocfootnotetext \__keystone_page_footnote_text:n
+  }
+
+% ── The collection ─────────────────────────────────────────────────────
+% finalize-endnotes.lua sets it where keystone.lua marked, only when there
+% are notes, under a heading of its own. The notes at footnote size, as the
+% package sets them; the \mbox, the \par and the skip mirror the package's
+% spacing correction under its heading.
+\NewDocumentEnvironment { keystoneendnotes } { }
+  {
+    \__keystone_place_tops:
+    \mbox { }
+    \par
+    \skip_vertical:n { -\baselineskip }
+    \footnotesize
+    \skip_zero:N \rightskip
+    \skip_zero:N \leftskip
+    \dim_set:Nn \parindent { 1.8em }
+  }
+  {
+    \par
+    \__keystone_place_end:
+  }
+
+\ExplSyntaxOff
+\makeatother

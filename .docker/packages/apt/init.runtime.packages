@@ -1,0 +1,6 @@
+# init.runtime.packages — the container's PID 1
+#
+# Installed in the final stage only. `README.md` in the directory above owns the
+# row format and the classes.
+
+tini                forwards signals to the command and reaps its children
