@@ -1,0 +1,21 @@
+# Applies font-family, font-style, and/or font-size overrides. All three
+# attributes are independent and can be combined.
+#
+# Attributes:
+#   family — a built-in or user-registered family; see
+#            https://keystone.knight-owl.dev/writing/typography/#built-in-fonts
+#   size   — a LaTeX size name
+#   style  — weight and slant
+font:
+  class: ks-font
+  forms: [div, span]
+  interface:
+    family:
+      bind: class.family
+      accepts: ks-font@family
+    size:
+      bind: class.size
+      accepts: ks-font@size
+    style:
+      bind: class.style
+      accepts: ks-font@style

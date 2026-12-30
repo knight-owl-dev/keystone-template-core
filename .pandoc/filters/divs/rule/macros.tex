@@ -1,0 +1,13 @@
+% =====================================================================
+% rule/macros.tex — A horizontal rule, with space above and below
+% =====================================================================
+\ExplSyntaxOn
+\NewDocumentCommand \keystonerule { }
+  {
+    \par
+    \vspace { .3 \baselineskip }
+    \noindent
+    \rule { \linewidth } { .4pt }
+    \vspace { .3 \baselineskip }
+  }
+\ExplSyntaxOff

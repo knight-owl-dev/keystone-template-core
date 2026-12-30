@@ -1,0 +1,6 @@
+# Inserts a page break. Produces \clearpage in PDF, a CSS page-break
+# element in EPUB/HTML, and native break elements in DOCX/ODT.
+# Always used as an empty div. No attributes.
+pagebreak:
+  class: ks-pagebreak
+  forms: [div]

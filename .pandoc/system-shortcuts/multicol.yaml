@@ -1,0 +1,13 @@
+# Wraps content in a multi-column layout using the multicol LaTeX
+# package (PDF) or CSS column-count (EPUB/HTML).
+#
+# Attributes:
+#   cols — the column count
+multicol:
+  class: ks-multicol
+  forms: [div]
+  interface:
+    cols:
+      bind: class.cols
+      accepts: ks-multicol@cols
+      default: 2

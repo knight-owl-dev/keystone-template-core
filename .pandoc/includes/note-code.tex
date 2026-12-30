@@ -1,0 +1,70 @@
+% =====================================================================
+% note-code.tex — A note's code blocks, saved and called by number (PDF only)
+%
+%   \begin{keystonesavedcode}{<number>}   saves the code block it holds
+%   \keystonesetcode{<number>}            sets it, in a note
+%
+% Input by finalize-confined.lua, whose header says why; it writes the saved code after
+% this file.
+%
+% A code block is saved the way fancyvrb's SaveVerbatim saves one, and \UseVerbatim
+% sets it (texdoc fancyvrb). Its options, such as line numbers, apply where it is set,
+% so they are saved with it.
+% =====================================================================
+% cspell:ignore FVB FVE commandchars finalstrut
+\makeatletter
+\ExplSyntaxOn
+
+% Pandoc writes a plain code block as verbatim, and a highlighted one as Highlighting
+% inside Shaded. In here verbatim and Highlighting save their lines, and Shaded only
+% records that it was there.
+\tl_new:N \l__keystone_code_number_tl
+\NewDocumentEnvironment { keystonesavedcode } { m }
+  {
+    \tl_set:Nn \l__keystone_code_number_tl {#1}
+    \tl_new:c { g__keystone_code_options_ #1 _tl }
+    \bool_new:c { g__keystone_code_shaded_ #1 _bool }
+    \cs_set:Npn \Shaded { \bool_gset_true:c { g__keystone_code_shaded_ #1 _bool } }
+    \cs_set_eq:NN \endShaded \prg_do_nothing:
+    \DefineVerbatimEnvironment { Highlighting } { KeystoneSave } { commandchars = \\\{\} }
+    \DefineVerbatimEnvironment { verbatim } { KeystoneSave } { }
+  }
+  { }
+
+% fancyvrb runs these two at the start and the end of a KeystoneSave environment, with
+% its options in \FV@KeyValues (fancyvrb.sty, v4.8).
+\cs_new_protected:Npn \FVB@KeystoneSave
+  {
+    \tl_gset_eq:cN { g__keystone_code_options_ \l__keystone_code_number_tl _tl } \FV@KeyValues
+    \FVB@SaveVerbatim { keystone-code- \l__keystone_code_number_tl }
+  }
+\cs_new_protected:Npn \FVE@KeystoneSave { \FVE@SaveVerbatim }
+
+\NewDocumentCommand \keystonesetcode { m }
+  {
+    \bool_if:cTF { g__keystone_code_shaded_ #1 _bool }
+      {
+        \begin { Shaded }
+          \__keystone_set_code:n {#1}
+        \end { Shaded }
+      }
+      { \__keystone_set_code:n {#1} }
+    \__keystone_end_as_text:
+  }
+
+% A wrapped line is one deep box. LaTeX ends a note by stepping back a line from the
+% last box, \@finalstrut in latex.ltx, which would land inside that one and set the
+% next note over it. So the code ends as deep as a line of text.
+\cs_new_protected:Npn \__keystone_end_as_text:
+  {
+    \dim_compare:nNnT { \prevdepth } > { \box_dp:N \strutbox }
+      { \prevdepth = \box_dp:N \strutbox }
+  }
+
+\cs_new_protected:Npn \__keystone_set_code:n #1
+  { \exp_args:Nv \__keystone_set_code:nn { g__keystone_code_options_ #1 _tl } {#1} }
+\cs_new_protected:Npn \__keystone_set_code:nn #1#2
+  { \UseVerbatim [ #1 ] { keystone-code- #2 } }
+
+\ExplSyntaxOff
+\makeatother

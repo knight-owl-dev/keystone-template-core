@@ -1,0 +1,94 @@
+% =====================================================================
+% part/macros.tex — The parts of a book: where one starts, and where it ends
+%
+% These run at the end of the section before, which LaTeX sets in a group when
+% it's in another language. What they set for the next heading is set globally,
+% so it's still there after the group.
+% =====================================================================
+% cspell:ignore partformat
+\makeatletter
+\ExplSyntaxOn
+
+% Set the next top-level heading as a part: its command, \chapter or \section
+% (\keystonetopleveldivision, from keystone.lua), runs \part once.
+\bool_new:N \g__keystone_part_ended_bool
+\NewDocumentCommand \keystonepart { }
+  {
+    \bool_gset_false:N \g__keystone_part_ended_bool
+    \cs_gset_eq:Nc \__keystone_division: { \keystonetopleveldivision }
+    \cs_gset:cpn { \keystonetopleveldivision }
+      {
+        \cs_gset_eq:cN { \keystonetopleveldivision } \__keystone_division:
+        \part
+      }
+    \str_if_eq:eeT { \keystonetopleveldivision } { chapter }
+      { \legacy_if:nF { @twocolumn } { \__keystone_keep_part_page_open: } }
+  }
+
+% Where # is a chapter, the class ends the part's page right after the title, in
+% \@endpart. Here the page stays open, so an epigraph or a short introduction
+% prints under the title, and the next chapter ends it. The class's ending stays
+% where nothing else would end the page, # being a section, and in two columns,
+% which it goes back to.
+\cs_new_protected:Npn \__keystone_keep_part_page_open:
+  {
+    \cs_gset_eq:NN \__keystone_end_part_page: \@endpart
+    \cs_gset:Npn \@endpart
+      {
+        \cs_gset_eq:NN \@endpart \__keystone_end_part_page:
+        \par
+        \skip_vertical:n { 2 \baselineskip }
+      }
+  }
+
+% The part a page is in, for `{part}` in a running head.
+\NewMarkClass { keystonepart }
+
+% What follows stands beside the parts in the PDF's outline, not under the last.
+\NewDocumentCommand \keystoneoutlineroot { }
+  { \cs_if_exist:NT \bookmarksetupnext { \bookmarksetupnext { startatroot } } }
+
+% Where a part ends with no other starting. The next heading clears the mark as
+% it sets its own, on the page it lands on: here would be too soon, on the part's
+% last page when that heading starts another.
+\NewDocumentCommand \keystoneendpart { }
+  {
+    \keystoneoutlineroot
+    \bool_gset_true:N \g__keystone_part_ended_bool
+  }
+\cs_new_protected:Npn \__keystone_clear_part_mark:
+  {
+    \bool_if:NT \g__keystone_part_ended_bool
+      {
+        \bool_gset_false:N \g__keystone_part_ended_bool
+        \InsertMark { keystonepart } { }
+      }
+  }
+\AddToHook { cmd/markboth/after } { \__keystone_clear_part_mark: }
+\AddToHook { cmd/markright/after } { \__keystone_clear_part_mark: }
+
+% KOMA puts the word first, and babel, which knows Hungarian's comes last, tells
+% the standard classes alone.
+\bool_lazy_and:nnT { \cs_if_exist_p:N \partformat } { \cs_if_exist_p:N \l@hungarian }
+  {
+    \cs_new_eq:NN \__keystone_part_format: \partformat
+    \cs_set:Npn \partformat
+      {
+        \int_compare:nNnTF \language = \l@hungarian
+          { \thepart.\nobreakspace \partname }
+          { \__keystone_part_format: }
+      }
+  }
+
+% Set the part between them without a number, but in the contents as a part.
+\int_new:N \g__keystone_number_depth_int
+\NewDocumentCommand \keystonepartnumbersoff { }
+  {
+    \int_gset:Nn \g__keystone_number_depth_int { \value { secnumdepth } }
+    \setcounter { secnumdepth } { -2 }
+  }
+\NewDocumentCommand \keystonepartnumberson { }
+  { \setcounter { secnumdepth } { \g__keystone_number_depth_int } }
+
+\ExplSyntaxOff
+\makeatother

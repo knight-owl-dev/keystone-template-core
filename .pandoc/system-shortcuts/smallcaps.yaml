@@ -1,0 +1,6 @@
+# Sets text in small caps, as a passage, a span, or beside another shortcut:
+# `::: {.align style=center .smallcaps}`. No attributes — see
+# https://keystone.knight-owl.dev/writing/native-styles/#text.
+smallcaps:
+  class: ks-smallcaps
+  forms: [div, span]

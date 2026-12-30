@@ -1,0 +1,11 @@
+# Applies text alignment to block-level content.
+#
+# Attributes:
+#   style — the alignment
+align:
+  class: ks-align
+  forms: [div]
+  interface:
+    style:
+      bind: class.style
+      accepts: ks-align@style

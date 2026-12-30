@@ -1,0 +1,17 @@
+% =====================================================================
+% scene-break/macros.tex — A scene break's ornament, centered
+%
+% \nopagebreak after \par keeps the ornament from starting a page.
+% =====================================================================
+\ExplSyntaxOn
+\NewDocumentCommand \scenebreak { +m }
+  {
+    \par
+    \nopagebreak
+    \vspace { 1em }
+    \begin { center }
+      #1
+    \end { center }
+    \vspace { 1em }
+  }
+\ExplSyntaxOff

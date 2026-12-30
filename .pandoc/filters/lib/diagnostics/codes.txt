@@ -1,0 +1,219 @@
+# codes.txt — Every diagnostic's code, the manual page it links, and its rule
+#
+# One rule a line: its code, its page, and the rule in words. A diagnostic names
+# only its code; errors.lua and diagnostics.sh find the page here and print both.
+# The manual's list of codes is generated from this file: the comment right above
+# a group's first rule becomes the group's heading and opening sentence.
+#
+# Two messages share a code when the same fix answers both. The letters say what
+# the reader fixes, which holds when a check moves.
+#
+# Once released, a code is never changed or reused: authors search for it. A new
+# rule takes its group's next number. A rule no longer reported keeps its line,
+# with - for its page. A rule's words and page can change.
+
+# Configuration: Your `pandoc.yaml`, target and `project.conf`, and a YAML mistake in any file.
+KC001  https://keystone.knight-owl.dev/errors/missing-metadata/#the-metadata-file-is-missing-or-empty  `pandoc.yaml` is missing or empty
+KC002  https://keystone.knight-owl.dev/errors/invalid-yaml/  A YAML file doesn't parse
+KC003  https://keystone.knight-owl.dev/errors/invalid-yaml/#your-file-holds-more-than-one-document  A YAML file holds more than one document
+KC004  https://keystone.knight-owl.dev/errors/invalid-yaml/#a-key-set-twice  A YAML map repeats a key
+KC005  https://keystone.knight-owl.dev/errors/invalid-yaml/#a-key-that-isnt-text  A YAML key is a list or a map
+KC006  https://keystone.knight-owl.dev/errors/invalid-yaml/#an-alias-or-merge-key-the-build-cant-read  A YAML alias or merge key the build can't read
+KC007  https://keystone.knight-owl.dev/errors/invalid-yaml/#a-merge-key-in-your-metadata  `pandoc.yaml` uses a merge key
+KC008  https://keystone.knight-owl.dev/errors/invalid-yaml/#pandoc-cant-read-your-metadata  Pandoc can't read `pandoc.yaml` as metadata
+KC009  https://keystone.knight-owl.dev/errors/invalid-yaml/#the-build-has-no-permission-to-read-your-file  The build has no permission to read a file
+KC010  https://keystone.knight-owl.dev/errors/missing-metadata/#the-format-isnt-one-keystone-writes  A format Keystone doesn't write
+KC011  https://keystone.knight-owl.dev/errors/missing-metadata/#the-target-isnt-there  A target that isn't there
+KC012  https://keystone.knight-owl.dev/configuration/project-conf/#how-settings-are-applied  A `project.conf` setting with a value it can't read
+KC013  https://keystone.knight-owl.dev/errors/unknown-configuration/#the-name-isnt-valid  A build configuration's name isn't valid
+KC014  https://keystone.knight-owl.dev/errors/unknown-configuration/#the-name-isnt-declared  A build configuration nothing declares
+KC015  https://keystone.knight-owl.dev/errors/unknown-configuration/#a-reserved-symbol-in-a-configuration  A build configuration sets a reserved symbol
+KC016  https://keystone.knight-owl.dev/errors/default-project-name/  The project name is still the default
+KC017  https://keystone.knight-owl.dev/errors/missing-metadata/#a-required-field-isnt-set  A field the book needs isn't set
+KC018  https://keystone.knight-owl.dev/errors/reserved-metadata-key/  A key reserved for Keystone
+KC019  https://keystone.knight-owl.dev/errors/missing-metadata/#a-value-it-cant-accept  A field with a value it can't take
+KC020  https://keystone.knight-owl.dev/errors/missing-metadata/#a-value-it-cant-accept  A path where a name belongs
+KC021  https://keystone.knight-owl.dev/errors/missing-metadata/#a-value-it-cant-accept  A path outside the project
+KC022  https://keystone.knight-owl.dev/errors/missing-metadata/#a-value-it-cant-accept  A mark name that is invalid or already taken
+KC023  https://keystone.knight-owl.dev/errors/unprinted-field/  A field the target's PDF doesn't print
+KC024  https://keystone.knight-owl.dev/errors/unsupported-fontsize/  A font size the target doesn't have
+KC025  https://keystone.knight-owl.dev/errors/unknown-papersize/  A page size Keystone doesn't name
+KC026  https://keystone.knight-owl.dev/errors/page-sized-twice/  `papersize` and `geometry` both set the page
+KC027  https://keystone.knight-owl.dev/errors/geometry-auto-combined/  `geometry: auto` beside other options
+KC028  https://keystone.knight-owl.dev/errors/misrouted-classoption/  A class option that belongs to another key
+KC029  https://keystone.knight-owl.dev/errors/misrouted-classoption/  `landscape` without `geometry: auto`
+KC030  https://keystone.knight-owl.dev/errors/unrecognized-fontfamily/  A font family Keystone doesn't know
+KC031  https://keystone.knight-owl.dev/configuration/metadata/#language  No `lang` set
+KC032  https://keystone.knight-owl.dev/configuration/metadata/#language  Words Keystone doesn't have in the book's language
+KC033  https://keystone.knight-owl.dev/configuration/metadata/#several-authors  An author that isn't text
+KC034  https://keystone.knight-owl.dev/configuration/metadata/#author-roles  An author without a name
+KC035  https://keystone.knight-owl.dev/configuration/metadata/#author-roles  An author with a role Keystone doesn't know
+KC036  https://keystone.knight-owl.dev/configuration/metadata/#author-roles  An author with a field other than `name` and `role`
+KC037  https://keystone.knight-owl.dev/configuration/metadata/#author-roles  `creator` replaces the authors' roles
+KC038  https://keystone.knight-owl.dev/configuration/metadata/#subject-categories  A subject category without text
+KC039  https://keystone.knight-owl.dev/configuration/metadata/#subject-categories  A subject category with only one of `authority` and `term`
+KC040  https://keystone.knight-owl.dev/configuration/metadata/#publication-date  A publication date Keystone can't read
+KC041  https://keystone.knight-owl.dev/configuration/metadata/#lines-and-styling  Content a one-line field can't hold
+KC042  https://keystone.knight-owl.dev/writing/running-headers/#what-a-running-head-holds  A running head of more than one line
+KC043  https://keystone.knight-owl.dev/errors/undeclared-placeholder/  A placeholder nothing declares
+KC044  https://keystone.knight-owl.dev/errors/header-footer-suppressed/  The page number takes a running head's place
+KC045  https://keystone.knight-owl.dev/errors/bibliography-not-found/#the-bibliography-file-isnt-there  A bibliography file that isn't there
+KC046  https://keystone.knight-owl.dev/errors/bibliography-not-found/#the-citation-style-isnt-there  A citation style that isn't there
+KC047  https://keystone.knight-owl.dev/errors/bibliography-not-found/#a-style-with-no-bibliography  A citation style without a bibliography
+
+# Shortcut definitions: Your `shortcuts.yaml`.
+KS001  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#the-file  The file isn't a map of shortcut names to definitions
+KS002  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#the-file  A definition isn't a map
+KS003  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#the-file  A key without a value
+KS004  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-key  A key a shortcut doesn't take
+KS005  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-key  A key an entry doesn't take
+KS006  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A `class` that isn't text
+KS007  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A `body`, `span` or `content` that isn't text
+KS008  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  An `interface` or an entry that isn't a map
+KS009  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A `required` that isn't `true` or `false`
+KS010  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A `default` or `const` that is a list or a map
+KS011  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A `const` beside a `default` or `required`
+KS012  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A `classes` that isn't a list of class names
+KS013  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A `forms` that isn't a list of one form or more
+KS014  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A form no shortcut takes
+KS015  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-value  A form the parent doesn't render
+KS016  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-class  A new shortcut without a `class`
+KS017  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-class  A `class` on a system shortcut
+KS018  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-class  A `class` that names no shortcut
+KS019  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-class  A chain of `class` that leads back to itself
+KS020  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-class  A class in `classes` that is neither a mix-in nor a native heading class
+KS021  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-name  A shortcut's name starts with `ks-`
+KS022  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-name  A shortcut named after a class Pandoc keeps
+KS023  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-name  A class starting with `ks-`
+KS024  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  A `bind` that isn't a target and an attribute
+KS025  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  A `bind` to `id` or `class`
+KS026  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  An attribute named `content`
+KS027  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  An attribute named `as`
+KS028  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  An entry without a `bind`
+KS029  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  A `bind` to an entry the parent doesn't have
+KS030  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  A `bind` into the parent's template
+KS031  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  A `bind` into a template the shortcut doesn't have
+KS032  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  An entry named after one the parent requires
+KS033  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  A `bind` to an element no template has
+KS034  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-bind  Two entries set one attribute
+KS035  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-shadow  A system shortcut's templates, forms or binds rewritten
+KS036  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-fixed-entry  A field on an entry another layer fixes
+KS037  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-fixed-entry  A template sets a value its shortcut fixes
+KS038  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template  A `span` that isn't one paragraph
+KS039  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template  Templates that use each other in a loop
+KS040  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template  A `content` naming an element a template lacks
+KS041  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template  A template for a form the shortcut doesn't render
+KS042  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template  A template for a handler that takes no content
+KS043  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template  A template its parent has no slot for
+KS044  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template-element  An element name a `bind` can't use
+KS045  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template-element  A name on an element a `bind` can't reach
+KS046  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template-element  Two elements of a template share a name
+KS047  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template-element  A template element names two shortcuts
+KS048  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template-element  A template element in a form its shortcut lacks
+KS049  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template-element  A template element holds content its shortcut has no slot for
+KS050  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-template-element  A template element lacks a value its shortcut requires
+KS051  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-handlers-requirement  An attribute the handler requires is left without a value
+KS052  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` of the wrong shape
+KS053  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` listing no values
+KS054  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` list holding something other than text
+KS055  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An option its `accepts` rule doesn't take
+KS056  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` option set to a value it can't take
+KS057  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` naming no rule
+KS058  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  A `keywords` naming no values
+KS059  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` that sets options on a source
+KS060  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` naming one of Keystone's own sources
+KS061  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` wider than what it inherits
+KS062  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  An `accepts` that rejects a value its entry inherits
+KS063  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  A `default` or `const` its entry doesn't accept
+KS064  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#an-accepted-value  A template value its shortcut doesn't accept
+KS065  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#what-only-warns  An entry with both `required` and `default`
+KS066  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#what-only-warns  A template sets an attribute its shortcut doesn't take
+KS067  https://keystone.knight-owl.dev/errors/unrecognized-class/  A template class nothing recognizes
+
+# Manuscript: Your chapters and `publish.txt`.
+KM001  https://keystone.knight-owl.dev/errors/chapter-not-found/#the-list-is-empty  `publish.txt` lists no chapters
+KM002  https://keystone.knight-owl.dev/errors/chapter-not-found/#a-path-it-cant-read  A chapter that is missing or unreadable
+KM003  https://keystone.knight-owl.dev/errors/unrecognized-class/  A class nothing recognizes
+KM004  https://keystone.knight-owl.dev/errors/reserved-class/  A class starting with `ks-`
+KM005  https://keystone.knight-owl.dev/errors/two-shortcuts/#two-different-shortcuts  An element names two shortcuts
+KM006  https://keystone.knight-owl.dev/errors/two-shortcuts/#the-same-shortcut-twice  An element names one shortcut twice
+KM007  https://keystone.knight-owl.dev/errors/shortcut-form/  A shortcut used in a form it lacks
+KM008  https://keystone.knight-owl.dev/errors/shortcut-content/  Content in a shortcut that takes none
+KM009  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#filling-an-element  A value uses the shortcut it fills
+KM010  https://keystone.knight-owl.dev/errors/missing-required-field/  A required attribute is missing
+KM011  https://keystone.knight-owl.dev/errors/unrecognized-attribute/  An attribute the shortcut doesn't take
+KM012  https://keystone.knight-owl.dev/errors/unrecognized-attribute/#an-attribute-with-nowhere-to-go  An attribute with nowhere to go in this form
+KM013  https://keystone.knight-owl.dev/errors/fixed-attribute/  An attribute the shortcut fixes
+KM014  https://keystone.knight-owl.dev/errors/invalid-value/  An attribute's value the shortcut rejects
+KM015  https://keystone.knight-owl.dev/writing/typography/#built-in-fonts  A font Keystone doesn't know
+KM016  https://keystone.knight-owl.dev/errors/undeclared-mark/  A mark nothing declares
+KM017  https://keystone.knight-owl.dev/errors/chapter-in-a-div/  A chapter inside a div
+KM018  https://keystone.knight-owl.dev/errors/unlisted-without-unnumbered/  An unlisted heading without `.unnumbered`
+KM019  https://keystone.knight-owl.dev/writing/manuscript/#parts  `.part` on something other than a `#` heading
+KM020  https://keystone.knight-owl.dev/writing/manuscript/#parts  `part="none"` on something other than a `#` heading
+KM021  https://keystone.knight-owl.dev/writing/manuscript/#parts  A `part` attribute other than `none`
+KM022  https://keystone.knight-owl.dev/writing/manuscript/#appendices  `.appendix` on something other than a `#` heading
+KM023  https://keystone.knight-owl.dev/errors/dialog-content/#a-bullet-that-does-not-open-with-a-paragraph  A dialog bullet that doesn't open with a paragraph
+KM024  https://keystone.knight-owl.dev/errors/dialog-content/#a-bullet-that-holds-more-than-its-paragraph  A dialog bullet that holds more than its paragraph
+KM025  https://keystone.knight-owl.dev/errors/dialog-content/#content-outside-the-bullets  Dialog content outside the bullets
+KM026  https://keystone.knight-owl.dev/writing/typography/#drop-caps  A drop cap without a letter to raise
+KM027  https://keystone.knight-owl.dev/writing/figures/#cross-references  A figure's id can't be a PDF label
+KM028  https://keystone.knight-owl.dev/writing/figures/#sizing-and-captions  An image width a figure doesn't take
+KM029  https://keystone.knight-owl.dev/errors/unconvertible-math/  Math the format can't show
+KM030  https://keystone.knight-owl.dev/errors/undefined-citation/#outside-the-body  A citation outside the body names a missing key
+KM031  https://keystone.knight-owl.dev/errors/citation-outside-the-body/  A citation outside the body
+
+# Fonts: Your `fonts-registry.yaml`, and the terms a font carries.
+KF001  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  The font registry isn't a map of names to entries
+KF002  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font named after a built-in one
+KF003  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font's entry, or its `main`, isn't a map
+KF004  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font without its `main.file` or `css`
+KF005  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font without a path, and no fonts folder
+KF006  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font field that isn't a filename
+KF007  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font field left empty
+KF008  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font file that isn't there
+KF009  https://keystone.knight-owl.dev/writing/typography/#small-caps-files  A `small_caps` that isn't a map
+KF010  https://keystone.knight-owl.dev/writing/typography/#a-credit-for-the-font  A `credit` that isn't a line of text
+KF011  https://keystone.knight-owl.dev/writing/typography/#custom-fonts  A font that sets `command`
+KF012  https://keystone.knight-owl.dev/errors/missing-font-license/#a-font-that-declares-no-license  A font that declares no license
+KF013  https://keystone.knight-owl.dev/errors/missing-font-license/#a-declaration-that-is-not-a-list-of-filenames  A `license` that isn't a list of filenames
+KF014  https://keystone.knight-owl.dev/errors/missing-font-license/#a-license-that-cannot-be-read  A license file that isn't there
+KF015  https://keystone.knight-owl.dev/errors/missing-font-license/#two-licenses-that-take-one-name  Two licenses with one name
+KF016  https://keystone.knight-owl.dev/errors/missing-font-credit/  A font used without the credit its license asks for
+
+# Hooks: A hook, or the settings that wire it in.
+KH001  https://keystone.knight-owl.dev/errors/hook-failed/#a-setting-that-isnt-a-whole-number  A hook setting that isn't a whole number
+KH002  https://keystone.knight-owl.dev/errors/hook-failed/#the-cache-rather-than-the-hook  The hook cache can't be written
+KH003  https://keystone.knight-owl.dev/errors/hook-failed/#it-did-not-answer  A hook that didn't answer
+KH004  https://keystone.knight-owl.dev/errors/hook-failed/#it-disagrees-with-the-engine  A hook with no protocol in common with the engine
+KH005  https://keystone.knight-owl.dev/errors/hook-failed/#it-disagrees-with-the-engine  A hook that needs a newer Keystone
+KH006  https://keystone.knight-owl.dev/errors/hook-failed/#it-disagrees-with-the-engine  A hook that claims no languages
+KH007  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  A reply that isn't an object
+KH008  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  An `identity` that isn't text
+KH009  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  `formats` that aren't groups of format names
+KH010  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  A format named twice in `formats`
+KH011  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  A reply without a body
+KH012  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  A body Pandoc can't read
+KH013  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  A body holding metadata
+KH014  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  Assets the engine can't read
+KH015  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  An asset's name isn't a filename
+KH016  https://keystone.knight-owl.dev/errors/hook-failed/#its-reply-was-unusable  Two assets with one name
+KH017  https://keystone.knight-owl.dev/hooks/writing-a-hook/#writing-the-message  Diagnostics the engine can't read
+
+# Publishing: A run that stopped, whatever the cause.
+KP001  https://keystone.knight-owl.dev/errors/build-stopped/  A pass of the build stopped
+KP002  https://keystone.knight-owl.dev/errors/lint/  The lint found errors
+KP003  https://keystone.knight-owl.dev/errors/lint/#turning-the-lint-off  The lint couldn't run
+KP004  https://keystone.knight-owl.dev/errors/#strict-mode  A strict build had warnings
+KP005  https://keystone.knight-owl.dev/errors/artifact-not-written/  The finished file couldn't be saved
+KP006  https://keystone.knight-owl.dev/errors/import-failed/#the-document-isnt-there  The document to import isn't there
+KP007  https://keystone.knight-owl.dev/errors/import-failed/#the-conversion-fails  The document to import couldn't be converted
+
+# Extending the engine: A target or a handler you added in a fork.
+KE001  https://keystone.knight-owl.dev/engine/writing-a-target/#what-a-target-declares  A target leaves out a declaration it must make
+KE002  https://keystone.knight-owl.dev/engine/writing-a-target/#what-a-target-declares  A target declares a value it can't take
+KE003  https://keystone.knight-owl.dev/engine/writing-a-target/#what-a-target-declares  A target both requires a field and doesn't print it
+KE004  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#the-file  A system shortcut's file doesn't define the shortcut it's named after
+KE005  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-handlers-requirement  A system shortcut declares no `forms`
+KE006  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-handlers-requirement  A declared form the handler doesn't render
+KE007  https://keystone.knight-owl.dev/shortcuts/writing-shortcuts/#a-handlers-requirement  An entry the handler limits has no `accepts`

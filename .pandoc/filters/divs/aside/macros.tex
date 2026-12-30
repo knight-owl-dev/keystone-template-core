@@ -1,0 +1,39 @@
+% =====================================================================
+% aside/macros.tex — The box of an aside, and its title
+% =====================================================================
+\usepackage[breakable,skins]{tcolorbox}
+
+\definecolor{aside-tip}{HTML}{5b7a5e}
+\definecolor{aside-warning}{HTML}{9e7c4a}
+\definecolor{aside-note}{HTML}{4a6a8a}
+\definecolor{aside-example}{HTML}{6a5a7a}
+
+\newtcolorbox{asidebox}[2][]{%
+  enhanced,
+  breakable,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  boxrule=0pt,
+  frame hidden,
+  colback=#2!5,
+  #1
+}
+
+\ExplSyntaxOn
+
+% A box's title, in its color: text at the head of the box, which holds what a
+% box's title option can't, a note.
+\NewDocumentCommand \keystoneasidetitle { m +m }
+  {
+    \group_begin:
+      \bfseries
+      \small
+      \color { #1!80!black }
+      #2
+      \par
+    \group_end:
+    \nobreak
+    \smallskip
+  }
+
+\AddToHook { env/asidebox/before } { \keystonekeepheldheading }
+\ExplSyntaxOff

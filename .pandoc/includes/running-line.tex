@@ -1,0 +1,62 @@
+% =====================================================================
+% running-line.tex — A running head's text on one line (PDF only)
+%
+% Input by page-furniture.lua, whose slots use both macros, so a target
+% needs no line of its own for them.
+%
+%   \keystoneline{<text>}  a slot's text: a break prints as a space, and the
+%                          book's language rules
+%   \keystonecopy{<mark>}  what a mark holds, a chapter's title say: a link
+%                          prints as text, and a note is left out
+%
+% The class marks a heading's title, so its breaks and links reach a head
+% through TeX alone. A link the author writes for the head stays live.
+% =====================================================================
+\makeatletter
+\ExplSyntaxOn
+
+% \newline is redefined robustly, as a mark holds its protected inner form.
+\NewDocumentCommand \keystoneline { +m }
+  {
+    \group_begin:
+      \DeclareDocumentCommand \\ { s o } { \__keystone_line_break: }
+      \DeclareRobustCommand \newline { \__keystone_line_break: }
+      \__keystone_in_book_language:n {#1}
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__keystone_line_break:
+  {
+    \unskip
+    \c_space_tl
+    \ignorespaces
+  }
+
+% A page ending inside a passage in another language ships its head in it.
+% Without babel, \foreignlanguage is still defined, and stops the build.
+\cs_new_protected:Npn \__keystone_in_book_language:n #1
+  {
+    \cs_if_exist:NTF \bbl@main@language
+      { \foreignlanguage { \bbl@main@language } {#1} }
+      {#1}
+  }
+
+% The class writes the contents' title into its own mark, note and all, where
+% the kernel's fragile \footnote breaks the build; robust, it reaches
+% \keystonecopy whole. Last at \begin{document}, as packages redefine it.
+\AddToHook { begindocument/end } { \MakeRobust { \footnote } }
+
+% hyperref's \stop@hyper is local. NoHyper is global: in a head shipped inside
+% an author's own NoHyper, it would leave every later link dead. Robust, as
+% capitals expand what they hold (divs/uppercase/macros.tex).
+\NewDocumentCommand \keystonecopy { +m }
+  {
+    \group_begin:
+      \cs_if_exist_use:c { stop@hyper }
+      \DeclareRobustCommand \footnote [2] [] { }
+      #1
+    \group_end:
+  }
+
+\ExplSyntaxOff
+\makeatother

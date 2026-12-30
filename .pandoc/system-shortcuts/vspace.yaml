@@ -1,0 +1,12 @@
+# Explicit vertical whitespace. Empty divs only.
+#
+# Attributes:
+#   size — the height of the gap (required)
+vspace:
+  class: ks-vspace
+  forms: [div]
+  interface:
+    size:
+      bind: class.size
+      accepts: ks-vspace@size
+      required: true

@@ -1,0 +1,13 @@
+# Transforms the bullet list inside the div into dialog lines, each opened
+# by an em-dash.
+#
+# Attributes:
+#   style — how continuation lines wrap: indented under the speech, or flush
+#           with the body margin, the tight Continental convention
+dialog:
+  class: ks-dialog
+  forms: [div]
+  interface:
+    style:
+      bind: class.style
+      accepts: ks-dialog@style

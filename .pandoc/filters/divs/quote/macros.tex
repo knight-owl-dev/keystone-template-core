@@ -1,0 +1,15 @@
+% =====================================================================
+% quote/macros.tex — An indented block, with space above and below
+% =====================================================================
+\ExplSyntaxOn
+\NewDocumentEnvironment { keystonequote } { }
+  {
+    \par
+    \vspace { .5 \baselineskip }
+    \begin { quote }
+  }
+  {
+    \end { quote }
+    \vspace { .5 \baselineskip }
+  }
+\ExplSyntaxOff
