@@ -1,0 +1,11 @@
+% =====================================================================
+% align/macros.tex — Justified text inside a ragged-right book
+%
+% ragged2e's \justifying keeps hyphenation. base-packages.tex loads the package,
+% which keystone.lua's justify setting uses too.
+% =====================================================================
+\ExplSyntaxOn
+\NewDocumentEnvironment { keystonejustify } { }
+  { \justifying }
+  { \par }
+\ExplSyntaxOff

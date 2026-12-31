@@ -1,0 +1,14 @@
+% =====================================================================
+% multicol/macros.tex — Text in columns, set by the multicol package
+% =====================================================================
+\usepackage{multicol}
+
+% multicol starts a page when less than \premulticols is left, even under a
+% heading.
+\ExplSyntaxOn
+\AddToHook { env/multicols/before }
+  {
+    \keystonekeepheldheading
+    \keystonekeeproom { \premulticols }
+  }
+\ExplSyntaxOff

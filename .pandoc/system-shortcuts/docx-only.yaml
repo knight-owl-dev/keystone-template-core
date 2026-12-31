@@ -1,0 +1,13 @@
+# Include content only in DOCX output; strip it in all others. A thin
+# composition over ifdef: every build defines a format symbol (docx → docx),
+# so gating on `docx` is exactly "DOCX-only". Supports both div and span syntax.
+#
+# The symbol is fixed: the name promises one format, so a use writing symbol
+# is refused. Other gates are ifdef's. See
+# https://keystone.knight-owl.dev/writing/conditional-content/
+docx-only:
+  class: ifdef
+  interface:
+    symbol:
+      bind: class.symbol
+      const: docx

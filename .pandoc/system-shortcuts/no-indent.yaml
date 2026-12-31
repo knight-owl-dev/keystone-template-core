@@ -1,0 +1,6 @@
+# Suppresses first-line paragraph indentation within its scope.
+# Useful for dedications, poetry, title pages, or any content where
+# paragraph indentation is out of place. No attributes.
+no-indent:
+  class: ks-no-indent
+  forms: [div]

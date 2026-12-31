@@ -1,0 +1,15 @@
+# Switch the chapters from the marker on to appendix numbering (PDF only) —
+# sections on article targets. A positional marker: put it in a dedicated
+# control file, atop the first appendix chapter, or on its heading. The label
+# is localized from the document lang. The div is always empty.
+#
+# Attributes:
+#   numbering — the enumerator style
+appendix:
+  class: ks-appendix
+  forms: [div, heading]
+  interface:
+    numbering:
+      bind: class.numbering
+      accepts: ks-appendix@numbering
+      default: upper-alpha

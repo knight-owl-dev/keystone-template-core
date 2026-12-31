@@ -1,0 +1,5 @@
+# Wraps content in a narrowed (indented) block with left and right margins.
+# No attributes — pure structural wrapper.
+quote:
+  class: ks-quote
+  forms: [div]

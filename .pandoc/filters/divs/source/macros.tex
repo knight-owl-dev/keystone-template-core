@@ -1,0 +1,20 @@
+% =====================================================================
+% source/macros.tex — An attribution line, upright and right-aligned
+%
+% The macro sets the em dash as \textemdash, since --- can fail to become one
+% inside a font's scope.
+% =====================================================================
+\ExplSyntaxOn
+\NewDocumentCommand \keystonesource { +m }
+  {
+    \par
+    \vspace { .4 \baselineskip }
+    \group_begin:
+      \normalfont
+      \normalsize
+      \raggedleft
+      \textemdash \, #1
+      \par
+    \group_end:
+  }
+\ExplSyntaxOff

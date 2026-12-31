@@ -1,0 +1,4 @@
+# Start a part of the book at a # heading, grouping the chapters after it.
+part:
+  class: ks-part
+  forms: [heading]

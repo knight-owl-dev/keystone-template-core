@@ -1,0 +1,19 @@
+# Styled figure with explicit sizing control. The div wraps a standard
+# Markdown image; caption comes from the image alt text. Width constrains
+# both the image and its caption (via minipage in PDF, container width
+# in EPUB/HTML).
+#
+# Attributes:
+#   caption-width — whether the caption spans the full text width or the
+#                   image's
+#   width         — the image width
+figure:
+  class: ks-figure
+  forms: [div]
+  interface:
+    caption-width:
+      bind: class.caption-width
+      accepts: ks-figure@caption-width
+    width:
+      bind: class.width
+      accepts: ks-figure@width

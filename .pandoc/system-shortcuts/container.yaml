@@ -1,0 +1,14 @@
+# Pure wrapper with no visual output. EPUB/HTML preserves the element
+# with its classes; LaTeX passes content through unchanged. Useful as
+# a terminal class for shortcuts that only need a template or nesting, or
+# that add Pandoc-native classes to a heading.
+#
+# Attributes:
+#   part — takes a # heading out of the part before it
+container:
+  class: ks-container
+  forms: [div, span, heading]
+  interface:
+    part:
+      bind: class.part
+      accepts: [none]

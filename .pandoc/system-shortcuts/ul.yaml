@@ -1,0 +1,4 @@
+# Pandoc's own short name for `underline`; see
+# https://keystone.knight-owl.dev/writing/native-styles/#text.
+ul:
+  class: underline

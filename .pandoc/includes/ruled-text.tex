@@ -1,0 +1,453 @@
+% =====================================================================
+% ruled-text.tex — Highlighted, underlined and struck text (PDF only)
+%
+% Input by finalize-ruled-text.lua, after boxed-text.tex, in a book with such
+% text. lib/ruled-text/lines.lua writes the commands:
+%
+%   \keystoneruledhl{<text>}  \keystoneruledul{<text>}  \keystoneruledst{<text>}
+%                             the rules drawn on <text>: highlight, underline,
+%                             strike. One inside another draws both.
+%   \keystoneword{<word>}     a word of <text>, its rules drawn
+%   \keystonegap{ }           a space of <text>, its rules drawn
+%   \keystonetiedgap{~}       the same, where no line may break
+%   \keystonewordbreak{}      where a line may break inside an address, beyond the
+%                             places TeX finds
+%
+% A rule is a line drawn on text, TeX's word for it; "line" is a line of text.
+%
+% Only words and spaces draw. Whatever else <text> holds, a change of font say,
+% is plain LaTeX around them.
+%
+% \keystoneword is a word splitter. A rule under a word has to break where the word
+% does, so the word becomes a row of boxes, each a piece of it with its rules,
+% that TeX can break between. It takes three steps:
+%   1. Find the breaks: TeX sets the word in a very narrow column, and each line
+%      tells where one break is.
+%   2. Cut the word's letters at those places.
+%   3. Draw each piece, and put its break back.
+%
+% It stands in for the soul package, which Pandoc's own \hl, \ul and \st come from.
+% soul measures a word in a second font, so it drops characters that font lacks,
+% blacks out Hebrew and Arabic, and stops at LaTeX it can't take apart. Here a word
+% stays in its own font throughout.
+% =====================================================================
+% cspell:ignore beginL xleaders dimen emergencystretch endL hbadness hfuzz
+% cspell:ignore italiccorr lastnodetype parfillskip protrudechars
+\ExplSyntaxOn
+
+% ── Styles ────────────────────────────────────────────────────────────
+
+\NewDocumentCommand \keystoneruledhl { m } { \__keystone_rule_text:nn { hl } {#1} }
+\NewDocumentCommand \keystoneruledul { m } { \__keystone_rule_text:nn { ul } {#1} }
+\NewDocumentCommand \keystoneruledst { m } { \__keystone_rule_text:nn { st } {#1} }
+
+\cs_new_protected:Npn \__keystone_rule_text:nn #1#2
+  {
+    \mode_leave_vertical:
+    \group_begin:
+      \str_set:Nn \l__keystone_style_str {#1}
+      \dim_gzero:N \g__keystone_slant_room_dim % a box before this text isn't a word's
+      \cs_set_eq:cN { @@italiccorr } \__keystone_draw_slant_room:
+      \__keystone_measures:nN {#1} \__keystone_keep_rule:nnn
+      #2
+    \group_end:
+  }
+
+% The rule of each style the text has now, as {color}{height}{depth}. A style the
+% text doesn't have is empty.
+\tl_new:N \l__keystone_hl_tl
+\tl_new:N \l__keystone_ul_tl
+\tl_new:N \l__keystone_st_tl
+
+% A rule is measured once, in the font its style starts in: a bold word inside keeps
+% its height.
+\str_new:N \l__keystone_style_str
+\cs_new_protected:Npn \__keystone_keep_rule:nnn #1#2#3
+  {
+    \tl_set:ce { l__keystone_ \l__keystone_style_str _tl }
+      { { \exp_not:n {#1} } { \dim_eval:n {#2} } { \dim_eval:n {#3} } }
+  }
+
+% Calls #1 with each rule the text has. The highlight comes first, under the others.
+\cs_new_protected:Npn \__keystone_each_rule:N #1
+  {
+    \tl_map_inline:nn { \l__keystone_hl_tl \l__keystone_ul_tl \l__keystone_st_tl }
+      { \tl_if_empty:NF ##1 { \exp_last_unbraced:NV #1 ##1 } }
+  }
+
+% ── Drawing ───────────────────────────────────────────────────────────
+
+% Text with its rules under it, in one box.
+\cs_new_protected:Npn \__keystone_draw_box:n #1
+  {
+    \hbox:n
+      {
+        \hbox_set:Nn \l__keystone_text_box {#1}
+        \dim_set:Nn \l__keystone_width_dim { \box_wd:N \l__keystone_text_box }
+        \__keystone_left_to_right:n
+          {
+            \__keystone_each_rule:N \__keystone_draw_rule:nnn
+            \box_use:N \l__keystone_text_box
+          }
+      }
+  }
+
+% In right-to-left text TeX also reverses what a box holds, and a color would end
+% before it starts.
+\cs_new_protected:Npn \__keystone_left_to_right:n #1
+  { \int_compare:nNnTF \TeXXeTstate > 0 { \beginL #1 \endL } {#1} }
+
+% A space of size #1 with its rules. Each rule fills the space, then steps back so
+% the next can fill it too.
+%
+% TeX drops the whole of it at a line's end, as long as it is skips alone. A color
+% change would keep it there, so a rule is a row of small boxes, #2 apart, each with
+% the color inside. Each reaches a little past its box on both sides, so no seam
+% shows. A letter can stick out over the space, and the first rule covers it, so it
+% reaches back no further than it must.
+\skip_new:N \l__keystone_space_skip
+\dim_new:N \l__keystone_step_dim
+\dim_const:Nn \c__keystone_overlap_dim { .125pt }
+\cs_new_protected:Npn \__keystone_draw_space:nn #1#2
+  {
+    \skip_set:Nn \l__keystone_space_skip {#1}
+    \dim_set:Nn \l__keystone_step_dim {#2}
+    \__keystone_each_rule:N \__keystone_fill_space:nnn
+    \skip_horizontal:N \l__keystone_space_skip
+  }
+\cs_new_protected:Npn \__keystone_fill_space:nnn #1#2#3
+  {
+    \xleaders
+      \hbox_to_wd:nn \l__keystone_step_dim
+        {
+          \__keystone_left_to_right:n
+            {
+              \hss
+              #1
+                {
+                  \vrule height #2 depth #3
+                    width \dim_eval:n { \l__keystone_step_dim + 2 \c__keystone_overlap_dim }
+                }
+              \hss
+            }
+        }
+      \skip_horizontal:N \l__keystone_space_skip
+    \skip_horizontal:n { -\l__keystone_space_skip }
+  }
+
+% ── Spaces ────────────────────────────────────────────────────────────
+
+% A space after another prints nothing, as in plain text, where a comment or an
+% \index stands between the two.
+\int_const:Nn \c__keystone_space_node_int { 11 } % \lastnodetype's number for a space
+\NewDocumentCommand \keystonegap { m }
+  {
+    \int_compare:nNnF \lastnodetype = \c__keystone_space_node_int
+      { \__keystone_draw_word_space: }
+  }
+\NewDocumentCommand \keystonetiedgap { m }
+  { \nobreak \spacefactor = 1000 \__keystone_draw_word_space: }
+
+% As wide as TeX would set it here, which it tells from the font, the text's own setting,
+% and \spacefactor: a space is wider after a sentence.
+\skip_new:N \g__keystone_word_space_skip
+\cs_new_protected:Npn \__keystone_draw_word_space:
+  {
+    \int_set:Nn \l_tmpa_int { \spacefactor }
+    \hbox_set:Nn \l_tmpa_box
+      {
+        \spacefactor = \l_tmpa_int
+        \c_space_tl
+        \skip_gset:Nn \g__keystone_word_space_skip { \lastskip }
+      }
+    \__keystone_draw_space:nn { \g__keystone_word_space_skip } { .5pt }
+  }
+
+% ── Words ─────────────────────────────────────────────────────────────
+
+% The breaks, each {kind}{width}: how TeX breaks there, and how wide the text is that
+% it leaves on the line. The pieces, each {kind}{text}: its text, and how the word
+% breaks after it. The kinds:
+%   hyphen  with a hyphen
+%   plain   with nothing added, after a dash say
+%   spread  between two characters, as in Chinese, where the line can stretch
+%   end     no break: the word ends
+\seq_new:N \l__keystone_breaks_seq
+\seq_new:N \l__keystone_pieces_seq
+
+\NewDocumentCommand \keystoneword { m }
+  {
+    \group_begin:
+      \tl_if_in:nnT {#1} { \keystonewordbreak } { \__keystone_as_typed: }
+      \int_compare:nNnT \lastnodetype = \c__keystone_space_node_int
+        { \__keystone_drop_replaced_space:n {#1} }
+      \__keystone_find_breaks:n {#1}
+      \__keystone_cut:n {#1}
+      \__keystone_note_slant_room:n {#1}
+      \int_gset:Nn \g__keystone_space_factor_int { \spacefactor }
+      \seq_map_inline:Nn \l__keystone_pieces_seq { \__keystone_draw_piece:nn ##1 }
+      \spacefactor = \g__keystone_space_factor_int
+    \group_end:
+  }
+
+% A box hides from TeX what its text ended with, and TeX needs two things of it. One
+% is \spacefactor, which each piece takes from the text before and hands on.
+\int_new:N \g__keystone_space_factor_int
+\cs_new_protected:Npn \__keystone_carry_space_factor:n #1
+  {
+    \spacefactor = \g__keystone_space_factor_int
+    #1
+    \int_gset:Nn \g__keystone_space_factor_int { \spacefactor }
+  }
+
+% The other is the room slanted text needs before upright text. LaTeX adds it after
+% \emph and the like through \@@italiccorr (latex.ltx, \fix@penalty), which finds only
+% a letter's. After a word's box, this draws the room its last letter asked for, and
+% puts back the \spacefactor that drawing it resets.
+\dim_new:N \g__keystone_slant_room_dim
+\cs_new_protected:Npn \__keystone_note_slant_room:n #1
+  {
+    \dim_gzero:N \g__keystone_slant_room_dim
+    \dim_compare:nNnT { \fontdimen1\font } > { 0pt }
+      {
+        \hbox_set:Nn \l_tmpa_box { #1 }
+        \hbox_set:Nn \l_tmpb_box { #1 \tex_italiccorrection:D }
+        \dim_gset:Nn \g__keystone_slant_room_dim { \box_wd:N \l_tmpb_box }
+        \dim_gsub:Nn \g__keystone_slant_room_dim { \box_wd:N \l_tmpa_box }
+      }
+  }
+\int_const:Nn \c__keystone_box_node_int { 1 } % \lastnodetype's number for a box
+\cs_new_protected:Npn \__keystone_draw_slant_room:
+  {
+    \int_compare:nNnTF \lastnodetype = \c__keystone_box_node_int
+      {
+        \dim_compare:nNnF { \g__keystone_slant_room_dim } = \c_zero_dim
+          {
+            \int_set:Nn \l_tmpa_int { \spacefactor }
+            \__keystone_draw_box:n { \skip_horizontal:n { \g__keystone_slant_room_dim } }
+            \spacefactor = \l_tmpa_int
+          }
+      }
+      { \tex_italiccorrection:D }
+  }
+\NewDocumentCommand \keystonewordbreak { } { \discretionary { } { } { } }
+
+% An address, the one word with \keystonewordbreak in it, prints as typed. A language
+% that spaces its punctuation, as French does, would part https from its colon.
+\cs_new_protected:Npn \__keystone_as_typed:
+  { \int_zero:N \XeTeXinterchartokenstate }
+
+% In French, babel sets a space of its own before a ? or a :, and takes out the one
+% typed. It finds none in a box, as the space is drawn by then, so this takes out the
+% drawn one, and with it the line's chance to break there. Such a sign is as wide with
+% a space before it as without.
+\cs_new_protected:Npn \__keystone_drop_replaced_space:n #1
+  {
+    \hbox_set:Nn \l_tmpa_box { #1 }
+    \hbox_set:Nn \l_tmpb_box { \c_space_tl #1 }
+    \dim_compare:nNnT { \box_wd:N \l_tmpa_box } = { \box_wd:N \l_tmpb_box }
+      {
+        \int_do_while:nNnn \lastnodetype = \c__keystone_space_node_int
+          { \unskip }
+      }
+  }
+
+% 1. Find the breaks. The column breaks the word everywhere it can. Its last line is
+% the word's end, so each line above it is a break. TeX hyphenates only a word that
+% follows a space, so a space of no width comes first.
+\box_new:N \l__keystone_column_box
+\cs_new_protected:Npn \__keystone_find_breaks:n #1
+  {
+    \seq_clear:N \l__keystone_breaks_seq
+    \vbox_set:Nn \l__keystone_column_box
+      {
+        \__keystone_narrow:
+        \noindent \skip_horizontal:n { 0pt } #1 \tex_par:D
+      }
+    \__keystone_take_last_line:N \l__keystone_column_box
+    \__keystone_each_line:Nn \l__keystone_column_box { \__keystone_note_break: }
+  }
+
+% \brokenpenalty is what TeX puts under a line that ends inside a word. A character
+% the font lacks is reported when the word is drawn, so measuring stays quiet.
+\cs_new_protected:Npn \__keystone_narrow:
+  {
+    \dim_set:Nn \hsize { 1sp }
+    \skip_zero:N \leftskip
+    \skip_zero:N \rightskip
+    \skip_set:Nn \parfillskip { 0pt plus 1fil }
+    \everypar { }
+    \int_set:Nn \pretolerance { -1 }
+    \int_set:Nn \tolerance { 10000 }
+    \dim_zero:N \emergencystretch
+    \int_zero:N \interlinepenalty
+    \int_zero:N \clubpenalty
+    \int_zero:N \widowpenalty
+    \int_set:Nn \brokenpenalty { 1 }
+    \int_set:Nn \hyphenpenalty { -10000 }
+    \int_set:Nn \exhyphenpenalty { -10000 }
+    \int_set:Nn \hbadness { 10000 }
+    \dim_set:Nn \hfuzz { \c_max_dim }
+    \int_zero:N \XeTeXprotrudechars
+    \int_zero:N \tracinglostchars
+  }
+
+% Reads \g__keystone_line_box, without the space TeX ends a line with.
+% A line of no width holds no letters: two breaks stand together there, TeX's own after
+% an address's hyphen and \keystonewordbreak. They count as one.
+\int_new:N \g__keystone_last_node_int
+\cs_new_protected:Npn \__keystone_note_break:
+  {
+    \hbox_set:Nn \l_tmpa_box
+      {
+        \hbox_unpack_drop:N \g__keystone_line_box
+        \unskip \unpenalty
+        \int_gset:Nn \g__keystone_last_node_int { \lastnodetype }
+        \unskip
+      }
+    \dim_compare:nNnF { \box_wd:N \l_tmpa_box } = \c_zero_dim
+      {
+        \seq_put_left:Ne \l__keystone_breaks_seq
+          { { \__keystone_break_kind: } { \dim_use:N \box_wd:N \l_tmpa_box } }
+      }
+  }
+
+% A break that adds nothing leaves its own empty \discretionary last on the line.
+\int_const:Nn \c__keystone_break_node_int { 8 } % \lastnodetype's number for one
+\cs_new:Npn \__keystone_break_kind:
+  {
+    \int_compare:nNnTF \g__keystone_line_penalty_int = 0
+      { spread }
+      {
+        \int_compare:nNnTF \g__keystone_last_node_int = \c__keystone_break_node_int
+          { plain } { hyphen }
+      }
+  }
+
+% 2. Cut the word. Letters are taken until they are as wide as what TeX left on the
+% line. Should none match, the rest of the word stays in one piece.
+\cs_new_protected:Npn \__keystone_cut:n #1
+  {
+    \seq_clear:N \l__keystone_pieces_seq
+    \seq_if_empty:NTF \l__keystone_breaks_seq
+      { \seq_put_right:Nn \l__keystone_pieces_seq { { end } {#1} } }
+      {
+        \__keystone_read_letters:n {#1}
+        \seq_map_inline:Nn \l__keystone_breaks_seq
+          {
+            \__keystone_take_piece:nn ##1
+            \tl_if_empty:NT \l__keystone_piece_tl { \seq_map_break: }
+          }
+        \seq_put_right:Ne \l__keystone_pieces_seq
+          { { end } { \seq_use:Nn \l__keystone_letters_seq { } } }
+      }
+  }
+
+% Moves the letters ahead of the break {#1}{#2} into a piece. It looks on after a
+% match, for an accent that adds no width: that goes with its letter.
+\tl_new:N \l__keystone_piece_tl
+\tl_new:N \l__keystone_taken_tl
+\seq_new:N \l__keystone_left_seq
+\seq_new:N \l__keystone_after_piece_seq
+\cs_new_protected:Npn \__keystone_take_piece:nn #1#2
+  {
+    \tl_clear:N \l__keystone_piece_tl
+    \tl_clear:N \l__keystone_taken_tl
+    \seq_set_eq:NN \l__keystone_left_seq \l__keystone_letters_seq
+    \seq_map_inline:Nn \l__keystone_letters_seq
+      {
+        \tl_put_right:Nn \l__keystone_taken_tl {##1}
+        \seq_pop_left:NN \l__keystone_left_seq \l_tmpa_tl
+        \__keystone_if_taken_matches:nnTF {#1} {#2}
+          {
+            \tl_set_eq:NN \l__keystone_piece_tl \l__keystone_taken_tl
+            \seq_set_eq:NN \l__keystone_after_piece_seq \l__keystone_left_seq
+          }
+          { \tl_if_empty:NF \l__keystone_piece_tl { \seq_map_break: } }
+      }
+    \tl_if_empty:NF \l__keystone_piece_tl
+      {
+        \seq_put_right:Ne \l__keystone_pieces_seq { {#1} { \exp_not:V \l__keystone_piece_tl } }
+        \seq_set_eq:NN \l__keystone_letters_seq \l__keystone_after_piece_seq
+      }
+  }
+\prg_new_protected_conditional:Npnn \__keystone_if_taken_matches:nn #1#2 { TF }
+  {
+    \hbox_set:Nn \l_tmpa_box
+      {
+        \int_zero:N \tracinglostchars
+        \l__keystone_taken_tl
+        \str_if_eq:nnT {#1} { hyphen } { \__keystone_hyphen: }
+      }
+    \dim_compare:nNnTF { \box_wd:N \l_tmpa_box } = {#2} { \prg_return_true: } { \prg_return_false: }
+  }
+
+% A letter is a character, or a command with its argument: Pandoc writes a caret as
+% \^{}. The word is expanded first, as LaTeX expands text, so a command that stands
+% for letters, as capitals do (divs/uppercase/macros.tex), has become them.
+\seq_new:N \l__keystone_letters_seq
+\tl_new:N \l__keystone_letter_tl
+\cs_new_protected:Npn \__keystone_read_letters:n #1
+  {
+    \seq_clear:N \l__keystone_letters_seq
+    \tl_clear:N \l__keystone_letter_tl
+    \tl_set:Ne \l_tmpa_tl { \text_expand:n {#1} }
+    \tl_map_inline:Nn \l_tmpa_tl
+      {
+        \tl_if_empty:nTF {##1}
+          { \tl_put_right:Nn \l__keystone_letter_tl { { } } }
+          {
+            \__keystone_put_letter:
+            \tl_set:Nn \l__keystone_letter_tl {##1}
+          }
+      }
+    \__keystone_put_letter:
+  }
+\cs_new_protected:Npn \__keystone_put_letter:
+  {
+    \tl_if_empty:NF \l__keystone_letter_tl
+      { \seq_put_right:NV \l__keystone_letters_seq \l__keystone_letter_tl }
+  }
+
+% 3. Draw a piece, and the break after it.
+\cs_new_protected:Npn \__keystone_draw_piece:nn #1#2
+  {
+    \__keystone_draw_box:n { \__keystone_carry_space_factor:n {#2} }
+    \str_case:nn {#1}
+      {
+        { hyphen }
+          { \discretionary { \__keystone_draw_box:n { \__keystone_hyphen: } } { } { } }
+        { plain } { \discretionary { } { } { } }
+        { spread }
+          {
+            \penalty \XeTeXlinebreakpenalty
+            \__keystone_draw_space:nn { \XeTeXlinebreakskip } { .1pt }
+          }
+      }
+  }
+
+% The font's hyphen. A font that doesn't hyphenate, as code's, still has one for \-.
+\cs_new_protected:Npn \__keystone_hyphen:
+  {
+    \char \int_compare:nNnTF { \hyphenchar \font } < 0
+      { \defaulthyphenchar } { \hyphenchar \font }
+  }
+
+% ── Plain text ────────────────────────────────────────────────────────
+
+% A PDF's bookmarks and properties hold plain text. hyperref writes the properties
+% in the preamble.
+\AddToHook { package/hyperref/after }
+  {
+    \pdfstringdefDisableCommands
+      {
+        \cs_set_eq:NN \keystoneruledhl \use:n
+        \cs_set_eq:NN \keystoneruledul \use:n
+        \cs_set_eq:NN \keystoneruledst \use:n
+        \cs_set_eq:NN \keystoneword \use:n
+        \cs_set_eq:NN \keystonewordbreak \prg_do_nothing:
+        \cs_set:Npn \keystonegap #1 { \space }
+        \cs_set:Npn \keystonetiedgap #1 { \space }
+      }
+  }
+\ExplSyntaxOff

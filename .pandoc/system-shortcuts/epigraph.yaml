@@ -1,0 +1,37 @@
+# Styled chapter-opening quotation composed from single-responsibility handlers.
+# Narrowed italic text with optional attribution. Font is the outer handler
+# so its \begingroup lands outside the quote environment, avoiding the
+# paragraph indent that occurs when RawBlocks precede content inside a
+# LaTeX quote list context. The attribution is nested inside quote so it
+# shares the quote's indented width — it right-aligns to the quote content
+# edge, not the page margin.
+#
+# Attributes:
+#   font-family — override font family
+#   font-size   — override font size
+#   font-style  — override font style
+#   source      — the attribution, a line of Markdown after an em dash
+epigraph:
+  class: ks-font
+  forms: [div]
+  interface:
+    font-family:
+      bind: class.family
+      accepts: ks-font@family
+    font-size:
+      bind: class.size
+      accepts: ks-font@size
+    font-style:
+      bind: class.style
+      accepts: ks-font@style
+      default: italic
+    source:
+      bind: optional-source.text
+  content: slot
+  body: |
+    ::: quote
+    ::: slot
+    :::
+    ::: optional-source
+    :::
+    :::

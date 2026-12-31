@@ -1,0 +1,35 @@
+# Composed figure with alignment control. Wraps the figure handler inside the
+# align handler, plus a trailing vspace so the caption need not blend into the
+# following paragraph. Only figures written as aligned-figure get the gap; a
+# bare `![](…)` renders through the ks-figure primitive untouched.
+#
+# Attributes:
+#   align         — the alignment
+#   caption-width — whether the caption spans the full text width or the
+#                   image's
+#   identifier    — cross-reference id (routed to the figure)
+#   space-after   — trailing space below the figure, as vspace's size
+#   width         — the image width
+aligned-figure:
+  class: ks-align
+  forms: [div]
+  content: figure
+  interface:
+    align:
+      bind: class.style
+      accepts: ks-align@style
+      default: center
+    caption-width:
+      bind: figure.caption-width
+    identifier:
+      bind: figure.identifier
+    space-after:
+      bind: vspace.size
+      default: none
+    width:
+      bind: figure.width
+  body: |
+    ::: figure
+    :::
+    ::: vspace
+    :::

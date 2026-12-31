@@ -1,0 +1,184 @@
+% =====================================================================
+% running-marks.tex — Setting a mark where its text is, and choosing which value
+% a running head shows (PDF only)
+%
+% A head reads a mark as the first value set on the page, the last, or the one
+% in effect at its top. On a page that sets none, each gives the value in
+% effect.
+%
+%   \keystonesetmark{<class>}{<value>}     sets a mark on the page of the text
+%                          after it
+%   \keystonereadmark{<reading>}{<class>}  a mark's value, read as the
+%                          enclosing \keystoneshow says, else as <reading>
+%   \keystoneshow{<reading>}{<text>}       reads every mark in <text> so
+%
+%   \keystoneinlanguage{<value>}           a mark's value, in the language it is
+%                          set in
+%
+% A reading is first, last or top. Input by page-furniture.lua. Every
+% placeholder that reads a mark goes through \keystonereadmark, and
+% divs/show/handler.lua writes \keystoneshow;
+% lib/marks/setting.lua writes \keystonesetmark.
+% =====================================================================
+% cspell:ignore endpbox
+\makeatletter
+\ExplSyntaxOn
+
+% ── Setting a mark ─────────────────────────────────────────────────────
+
+% A mark belongs to the text after it, and between blocks a page can end. So one
+% set there is held, and the next line of text carries it: no page ends inside a
+% line. One set again before any line is replaced.
+%
+% A new mark waits for a line to start. A held one has seen a line start that
+% couldn't carry it, and waits for the next. New marks are kept by class, held ones
+% in order, each as the \InsertMark that will set it.
+\prop_new:N \g__keystone_new_marks_prop
+\tl_new:N \g__keystone_held_marks_tl
+
+\bool_new:N \l__keystone_in_box_bool
+
+\NewDocumentCommand \keystonesetmark { m +m }
+  {
+    \mode_if_vertical:TF
+      {
+        \legacy_if:nT { @noskipsec } { \__keystone_hold_marks: }
+        \__keystone_add_new_mark:nn {#1} {#2}
+      }
+      {
+        \bool_if:NTF \l__keystone_in_box_bool
+          {
+            \__keystone_add_new_mark:nn {#1} {#2}
+            \__keystone_hold_marks:
+          }
+          { \InsertMark {#1} {#2} }
+      }
+  }
+
+% The value is read now, as a counter in it may move on; what \InsertMark leaves
+% out of a mark stays unread.
+\cs_new_protected:Npn \__keystone_add_new_mark:nn #1#2
+  {
+    \group_begin:
+      \cs_set_eq:NN \label \scan_stop:
+      \cs_set_eq:NN \index \scan_stop:
+      \cs_set_eq:NN \glossary \scan_stop:
+      \protected@edef \l_tmpa_tl {#2}
+      \prop_gput:Nne \g__keystone_new_marks_prop {#1}
+        { \exp_not:N \InsertMark {#1} { \exp_not:V \l_tmpa_tl } }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__keystone_hold_marks:
+  {
+    \prop_map_inline:Nn \g__keystone_new_marks_prop
+      { \tl_gput_right:Nn \g__keystone_held_marks_tl {##2} }
+    \prop_gclear:N \g__keystone_new_marks_prop
+  }
+
+\cs_new_protected:Npn \__keystone_insert_marks:
+  {
+    \__keystone_hold_marks:
+    \g__keystone_held_marks_tl
+    \tl_gclear:N \g__keystone_held_marks_tl
+  }
+
+% Setting the mark expands this, so it holds the language's name.
+\NewExpandableDocumentCommand \keystoneinlanguage { +m }
+  {
+    \cs_if_exist:NTF \bbl@main@language
+      { \protect \foreignlanguage { \languagename } {#1} }
+      {#1}
+  }
+
+% A heading's bookmark takes its text plain.
+\AtBeginDocument
+  {
+    \pdfstringdefDisableCommands
+      {
+        \cs_set_eq:NN \keystonesetmark \use_none:nn
+        \cs_set_eq:NN \keystoneshow \use_ii:nn
+      }
+  }
+
+% ── The line that carries it ───────────────────────────────────────────
+
+% A page never sees a mark set inside a box, so a line in one leaves its marks
+% held. The empty line tcolorbox opens to measure the page ahead of an aside is
+% none of the text.
+\bool_new:N \l__keystone_measuring_bool
+\AddToHook { para/before }
+  {
+    \mode_if_inner:TF
+      { \bool_set_true:N \l__keystone_in_box_bool }
+      { \bool_set_false:N \l__keystone_in_box_bool }
+  }
+\AddToHook { para/begin }
+  {
+    \bool_if:NTF \l__keystone_in_box_bool
+      { \__keystone_hold_marks: }
+      { \bool_if:NF \l__keystone_measuring_bool { \__keystone_insert_marks: } }
+  }
+\AddToHook { cmd/tcb@prepare@break@operation/before }
+  { \bool_set_true:N \l__keystone_measuring_bool }
+\AddToHook { cmd/tcb@prepare@break@operation/after }
+  { \bool_set_false:N \l__keystone_measuring_bool }
+
+% Highlighted code takes the marks with the first line its frame is set as.
+\AddToHook { cmd/centerline/before }
+  {
+    \bool_lazy_and:nnT { \mode_if_vertical_p: } { ! \mode_if_inner_p: }
+      { \__keystone_insert_marks: }
+  }
+
+% A table on the page takes the marks ahead of it once it has settled which page
+% it starts on, its rows typeset by then; a mark in a wrapped cell goes with the
+% cell's row. One in a box leaves them all held. A table in columns is boxed by
+% base-style.tex and then given to the page.
+\tl_new:N \g__keystone_marks_before_table_tl
+\bool_new:N \l__keystone_table_on_page_bool
+\AddToHook { env/longtable/begin }
+  {
+    \bool_lazy_and:nnTF
+      { \mode_if_inner_p: } { ! \bool_if_p:N \l__keystone_table_in_columns_bool }
+      { \bool_set_false:N \l__keystone_table_on_page_bool }
+      {
+        \bool_set_true:N \l__keystone_table_on_page_bool
+        \__keystone_hold_marks:
+        \tl_gset_eq:NN \g__keystone_marks_before_table_tl \g__keystone_held_marks_tl
+        \tl_gclear:N \g__keystone_held_marks_tl
+      }
+  }
+\AddToHook { cmd/LT@start/after }
+  {
+    \g__keystone_marks_before_table_tl
+    \tl_gclear:N \g__keystone_marks_before_table_tl
+  }
+\AddToHook { cmd/LT@endpbox/after }
+  { \bool_if:NT \l__keystone_table_on_page_bool { \__keystone_insert_marks: } }
+
+% ── Reading a mark ─────────────────────────────────────────────────────
+
+% The enclosing \keystoneshow's reading, empty outside one.
+\tl_new:N \l__keystone_reading_tl
+
+% LaTeX's \FirstMark, \LastMark and \TopMark, chosen by name.
+\NewExpandableDocumentCommand \keystonereadmark { m m }
+  {
+    \tl_if_empty:NTF \l__keystone_reading_tl
+      { \__keystone_read_mark:nn {#1} {#2} }
+      { \__keystone_read_mark:nn { \l__keystone_reading_tl } {#2} }
+  }
+\cs_new:Npn \__keystone_read_mark:nn #1#2
+  { \use:c { mark_use_ #1 :nn } { page } {#2} }
+
+\NewDocumentCommand \keystoneshow { m +m }
+  {
+    \group_begin:
+      \tl_set:Nn \l__keystone_reading_tl {#1}
+      #2
+    \group_end:
+  }
+
+\ExplSyntaxOff
+\makeatother

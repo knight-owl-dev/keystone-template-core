@@ -1,0 +1,145 @@
+# yaml-hop.yq — The program yaml.sh's yaml_hop runs over an author's YAML file
+#
+# Run in eval-all mode, so it sees every document at once. It knows YAML and
+# Lua, and nothing of the file it reads; each reader judges what it lists, and
+# yaml.lua reads it back. It writes:
+#
+#   defined      the first document that isn't a null, a number, a date and
+#                every key as its text; `010`, `1e3`, `1_000` and a date, read
+#                as Lua, would be 10, a float, a syntax error and an encoder
+#                stop. A string and a boolean cross as they are. yq writes a
+#                value tagged a boolean raw unless it reads true or false, so
+#                such a value crosses as text
+#   documents    how many documents hold content: a written null does;
+#                nothing, or comments alone, don't
+#   lists        the path of every list, which Lua writes as it writes a map
+#   nulls        the path of every null below the root, which Lua drops; a
+#                custom tag on no value is a null
+#   duplicates   the path of every repeated key; the map holding one
+#                crosses empty
+#   complex_keys the path of every map holding a list or a map as a key; the
+#                key is dropped, since Lua would read it as a table
+#
+# A path counts list items from 1, as Lua does. Keys become text before any
+# path is taken, so every integer in a path is a list index. A null, a repeat
+# and a complex key are listed where the author wrote them, and a list where
+# Lua holds it.
+
+# No comment crosses: yaml.sh's yaml_to_lua says why.
+(... comments = "") |
+[.] |
+# A custom tag on no value is a null, whole documents included.
+(
+  .[] | .. |
+  select(kind == "scalar" and style == "tagged" and . == "") |
+  select(tag | test("^!!") | not)
+) tag = "!!null" |
+# A document holds content unless it is nothing, or comments alone: a null
+# with no text, style or anchor.
+map(
+  select(tag != "!!null" or to_string != "" or style != "" or anchor != "")
+) as $documents |
+
+# The first document that isn't a null, else the first, at index 0 of an
+# array, so every path below starts with that index; .[1:] drops it.
+($documents | map(select(tag != "!!null"))) + $documents + [{}] |
+.[0] |
+
+# An alias used as a key becomes what it names, and every key text, the merge
+# key aside, which anchors still need.
+(.. | select(kind == "map") | .[] | key | select(kind == "alias")) |= explode(.) |
+(
+  .. |
+  select(kind == "map") | .[] | key |
+  select(kind == "scalar" and tag != "!!merge")
+) tag = "!!str" |
+
+# Paths where the author wrote them: before anchors expand, each once. A map
+# holding a complex key is marked, then the key dropped, so a mark under one
+# goes with it and no path below runs through one.
+(
+  .. |
+  select(kind == "map") |
+  select([keys[] | select(kind != "scalar")] | length > 0)
+) tag = "!!complex-keys" |
+del(.. | select(kind == "map") | .[] | select(key | kind != "scalar")) |
+[.. | select(tag == "!!complex-keys") | path | .[1:]] as $complex_keys |
+(.. | select(tag == "!!complex-keys")) tag = "!!map" |
+
+# A repeat is the same text, as Lua sees it, so `1` repeats "1": a null key
+# reads as written, `~` or `null`, which keys made text hold, and a merge key
+# repeats only a merge key, so a quoted "<<" stays apart. Each is listed once,
+# by its own path, built from an object: yq evaluates an expression a variable
+# heads even for an input that never arrives.
+(
+  [
+    .. |
+    select(kind == "map") |
+    path as $map |
+    [
+      keys[] |
+      select(kind == "scalar") |
+      if tag == "!!merge" then "!!merge"
+      elif tag == "!!null" then "=" + (to_yaml | sub("\n$"; ""))
+      else "=" + . end
+    ] |
+    group_by(.) | .[] | select(length > 1) |
+    {"map": $map, "key": .[0]}
+  ] |
+  map(.map[1:] + [.key | if . == "!!merge" then "<<" else sub("^="; "") end])
+) as $duplicates |
+[
+  .. |
+  select(tag == "!!null") |
+  path | .[1:] |
+  select(length > 0)
+] as $nulls |
+
+explode(.) |
+
+# An alias copies its anchor's original, so everything Lua must not see is
+# undone again on the whole tree. A map holding a repeat crosses empty, before
+# keys become text, which skips a repeat's earlier key: yq writes an earlier
+# value raw, where Lua may not read it. The test is $duplicates'.
+(
+  .. |
+  select(kind == "map") |
+  select(
+    [
+      keys[] |
+      select(kind == "scalar") |
+      if tag == "!!merge" then "!!merge"
+      elif tag == "!!null" then "=" + (to_yaml | sub("\n$"; ""))
+      else "=" + . end
+    ] |
+    length != (unique | length)
+  )
+) |= {} |
+del(.. | select(kind == "map") | .[] | select(key | kind != "scalar")) |
+(.. | select(kind == "map") | .[] | key | select(kind == "scalar")) tag = "!!str" |
+(.. | select(kind == "map")) tag = "!!map" |
+(.. | select(kind == "seq")) tag = "!!seq" |
+
+# Lists as Lua will hold them: anchors expanded.
+[
+  .. |
+  select(kind == "seq") |
+  path | .[1:]
+] as $lists |
+
+(
+  .. |
+  select(kind == "scalar" and tag != "!!str" and tag != "!!null") |
+  select(tag != "!!bool" or (to_string | test("(?i)^(true|false)$") | not))
+) tag = "!!str" |
+
+{
+  "defined": .,
+  "documents": ($documents | length),
+  "lists": $lists,
+  "nulls": $nulls,
+  "duplicates": $duplicates,
+  "complex_keys": $complex_keys
+} |
+
+((.lists[][], .nulls[][], .duplicates[][], .complex_keys[][]) | select(tag == "!!int")) += 1

@@ -1,0 +1,16 @@
+# Chooses which value of a mark a running head shows, where the mark changes on
+# the page: `[{entry}]{.show value=first}` in header or footer text. The choice
+# covers {part}, {chapter}, {section} and every declared mark in the span — see
+# https://keystone.knight-owl.dev/writing/running-headers/#choosing-the-value-a-page-shows.
+#
+# Attributes:
+#   value — first or last set on the page, or top, the one in effect as the
+#           page begins. Required.
+show:
+  class: ks-show
+  forms: [span]
+  interface:
+    value:
+      bind: class.value
+      accepts: ks-show@value
+      required: true

@@ -1,0 +1,7 @@
+# Content placeholder in a shortcut's template. Routes author content into
+# a specific position within a parent div, allowing the template's fixed
+# elements (like optional-source) to coexist alongside author content.
+# Fronts the container handler (no-op passthrough).
+slot:
+  class: ks-container
+  forms: [div, span]

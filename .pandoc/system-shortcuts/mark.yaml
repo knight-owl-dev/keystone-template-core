@@ -1,0 +1,6 @@
+# Highlights text, as a passage, a span, or beside another shortcut:
+# `::: {.align style=center .mark}`. No attributes — see
+# https://keystone.knight-owl.dev/writing/native-styles/#text.
+mark:
+  class: ks-mark
+  forms: [div, span]

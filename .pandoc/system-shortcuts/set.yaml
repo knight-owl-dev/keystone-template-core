@@ -1,0 +1,19 @@
+# Sets an author-declared running-header mark at this point — a span or div
+# shows nothing in any format, and a heading sets the mark to its own text;
+# the effect is only in PDF running headers. The value persists
+# until the next `.set` for the same mark; empty content clears it. The mark
+# must be declared under `marks:` in pandoc.yaml and is read in headers via
+# the matching `{name}` placeholder — see
+# https://keystone.knight-owl.dev/writing/running-headers/#author-declared-marks.
+#
+# Attributes:
+#   mark — the declared mark channel to set (e.g. poem-author). Required — a
+#          bare `.set` marks nothing and is an error.
+set:
+  class: ks-set
+  forms: [div, span, heading]
+  interface:
+    mark:
+      bind: class.mark
+      accepts: ks-set@mark
+      required: true
