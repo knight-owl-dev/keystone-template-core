@@ -1,0 +1,12 @@
+# A horizontal line that a shortcut's template can turn on.
+#
+# @class rule (div, empty, restricted)
+# @attr style : "plain" | "ruled" - `ruled` draws the line; `plain`, or nothing, doesn't.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#rule
+rule:
+  class: ks-rule
+  forms: [div]
+  interface:
+    style:
+      bind: class.style
+      accepts: ks-rule@style

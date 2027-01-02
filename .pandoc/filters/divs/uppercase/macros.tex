@@ -1,0 +1,95 @@
+% =====================================================================
+% uppercase/macros.tex — Text in capitals
+%
+%   \keystoneuppercase{<text>}  text in capitals, and what it holds marked so
+%   \keystonecased{<text>}      a title's text, in capitals only inside those:
+%                               lib/running/capitals.lua marks it
+%   \keystonefilled{<value>}    what a placeholder stands for, which those leave
+%                               to its own marks
+% =====================================================================
+% cspell:ignore afterextras listfigurename listtablename
+\ExplSyntaxOn
+
+% A copy, as fancyhdr's {chapter} is a \nouppercase, which turns the original
+% off. The command \nouppercase redefines is the inner one, which takes its
+% option always. LaTeX names it with three spaces after the word.
+\cs_new_eq:Nc \__keystone_make_uppercase:w
+  { MakeUppercase \c_space_tl \c_space_tl \c_space_tl }
+
+% The paragraph starts ahead of the group, or what it settles for a mark after
+% these (includes/running-marks.tex) would end with them.
+\bool_new:N \l__keystone_capitals_bool
+\NewDocumentCommand \keystoneuppercase { +m }
+  {
+    \mode_leave_vertical:
+    \group_begin:
+      \bool_set_true:N \l__keystone_capitals_bool
+      \AddToNoCaseChangeList { \keystonefilled }
+      \__keystone_make_uppercase:w [ ] {#1}
+    \group_end:
+  }
+
+\NewDocumentCommand \keystonefilled { +m } {#1}
+
+% A page mark stores this one by its own name, and \text_expand:n turns it into its
+% letters for code that reads a word's (includes/ruled-text.tex).
+\NewDocumentCommand \keystonecased { m } { \__keystone_cased:n {#1} }
+\text_declare_expand_equivalent:Nn \keystonecased { \__keystone_cased:n }
+\cs_new:Npn \__keystone_cased:n #1
+  {
+    \bool_if:NTF \l__keystone_capitals_bool
+      { \text_uppercase:en { \__keystone_case_language: } {#1} }
+      {#1}
+  }
+
+% The language whose capitals these are, asked for as \MakeUppercase does.
+\cs_new:Npn \__keystone_case_language:
+  {
+    \tl_if_empty:eTF { \BCPdata { casing } }
+      { \BCPdata { language } }
+      { \BCPdata { casing } }
+  }
+\cs_generate_variant:Nn \text_uppercase:nn { e }
+
+% The words a class writes into a mark itself. babel defines them each time a
+% language starts.
+\cs_new_protected:Npn \__keystone_case_class_word:N #1
+  {
+    \cs_if_exist:NT #1
+      { \tl_set:Ne #1 { \exp_not:N \keystonecased { \exp_not:o {#1} } } }
+  }
+\cs_if_exist:NT \AddBabelHook
+  {
+    \AddBabelHook { keystonecapitals } { afterextras }
+      {
+        \__keystone_case_class_word:N \chaptername
+        \__keystone_case_class_word:N \appendixname
+        \__keystone_case_class_word:N \contentsname
+        \__keystone_case_class_word:N \listfigurename
+        \__keystone_case_class_word:N \listtablename
+      }
+  }
+
+% A PDF's properties hold plain text. hyperref writes them in the preamble.
+\AddToHook { package/hyperref/after }
+  {
+    \pdfstringdefDisableCommands
+      {
+        \cs_set_eq:NN \keystoneuppercase \use:n
+        \cs_set_eq:NN \keystonecased \use:n
+        \cs_set_eq:NN \keystonefilled \use:n
+      }
+  }
+
+% An author's own LaTeX may wrap these in soul's \st, \ul or \hl, which take a macro
+% with its argument only when it's registered.
+\AtBeginDocument
+  {
+    \cs_if_exist:NT \soulregister
+      {
+        \soulregister { \keystoneuppercase } { 1 }
+        \soulregister { \keystonecased } { 1 }
+        \soulregister { \keystonefilled } { 1 }
+      }
+  }
+\ExplSyntaxOff

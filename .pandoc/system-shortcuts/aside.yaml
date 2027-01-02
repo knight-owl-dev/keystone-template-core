@@ -1,0 +1,36 @@
+# A callout with a colored border and a tinted background.
+#
+# @class aside (div, restricted)
+# @attr border : "none" - `none` removes the border.
+# @attr color - The accent color, as `#rrggbb`, in place of the type's own.
+# @attr title - A line of Markdown. Left out, it is the type's name in the book's language;
+#   empty, there is no title.
+# @attr type = note - The kind of callout, which sets its color and title.
+# | "tip"
+# | "warning"
+# | "note"
+# | "example"
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#aside
+aside:
+  class: ks-aside
+  forms: [div]
+  interface:
+    border:
+      bind: class.border
+      accepts: ks-aside@border
+    color:
+      bind: class.color
+      accepts: ks-aside@color
+    title:
+      bind: title.content
+    type:
+      bind: class.type
+      accepts: ks-aside@type
+      default: note
+  # The handler reads the template's shape: the title's div, then the content's.
+  content: slot
+  body: |
+    ::: {.container as=title}
+    :::
+    ::: slot
+    :::

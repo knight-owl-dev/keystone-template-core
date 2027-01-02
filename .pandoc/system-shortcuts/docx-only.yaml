@@ -1,0 +1,11 @@
+# Keeps its content in a DOCX only.
+#
+# @class docx-only : ifdef
+# @attr symbol (fixed) = docx
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#docx-only-epub-only-latex-only-odt-only
+docx-only:
+  class: ifdef
+  interface:
+    symbol:
+      bind: class.symbol
+      const: docx

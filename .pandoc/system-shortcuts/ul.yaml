@@ -1,0 +1,6 @@
+# The short name for `underline`.
+#
+# @class ul : underline
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#underline
+ul:
+  class: underline

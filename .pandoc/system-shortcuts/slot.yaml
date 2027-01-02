@@ -1,0 +1,7 @@
+# Where the author's content goes, in a shortcut's template.
+#
+# @class slot (div, span, restricted)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#slot
+slot:
+  class: ks-container
+  forms: [div, span]

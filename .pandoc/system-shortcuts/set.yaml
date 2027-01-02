@@ -1,0 +1,15 @@
+# Gives a running-head mark a value from this point on. A span or a div sets its text and
+# prints nothing; a heading sets its own text and prints as usual.
+#
+# @class set (div, span, heading, restricted)
+# @attr mark (required) - A mark declared under `marks:` in `pandoc.yaml`.
+# @attr part : container.part - `none` takes a `#` heading out of the part before it.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#set
+set:
+  class: ks-set
+  forms: [div, span, heading]
+  interface:
+    mark:
+      bind: class.mark
+      accepts: ks-set@mark
+      required: true

@@ -1,0 +1,11 @@
+# Keeps its content in an EPUB only.
+#
+# @class epub-only : ifdef
+# @attr symbol (fixed) = epub
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#docx-only-epub-only-latex-only-odt-only
+epub-only:
+  class: ifdef
+  interface:
+    symbol:
+      bind: class.symbol
+      const: epub

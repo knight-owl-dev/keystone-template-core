@@ -1,0 +1,17 @@
+# Prints symbols the book's font lacks, as in `[≫]{.sym}`.
+#
+# @class sym (div, span, restricted)
+# @attr family : font.family = latin-modern-math - The font.
+# @attr size : font.size - The size.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#sym
+sym:
+  class: ks-font
+  forms: [div, span]
+  interface:
+    family:
+      bind: class.family
+      accepts: ks-font@family
+      default: latin-modern-math
+    size:
+      bind: class.size
+      accepts: ks-font@size

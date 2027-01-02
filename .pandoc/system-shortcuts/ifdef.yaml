@@ -1,0 +1,14 @@
+# Keeps its content only when one of the symbols is defined. A build configuration in
+# `project.conf` defines symbols, and every build defines its format's.
+#
+# @class ifdef (div, span, restricted)
+# @attr symbol (required) - A symbol, or several with spaces between.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#ifdef-ifndef
+ifdef:
+  class: ks-ifdef
+  forms: [div, span]
+  interface:
+    symbol:
+      bind: class.symbol
+      accepts: ks-ifdef@symbol
+      required: true

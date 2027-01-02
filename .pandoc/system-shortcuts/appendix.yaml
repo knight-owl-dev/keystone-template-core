@@ -1,0 +1,20 @@
+# Numbers the chapters after it as appendices, or the sections of an article, in a
+# PDF. Write it as an empty div, or on the first appendix's heading.
+#
+# @class appendix (div, heading, restricted)
+# @attr numbering = upper-alpha - How appendices are numbered.
+# | "upper-alpha" - A, B, or the letters of the book's language.
+# | "lower-alpha" - a, b, likewise.
+# | "upper-roman" - I, II.
+# | "lower-roman" - i, ii.
+# | "arabic" - 1, 2.
+# @attr part : container.part - Not needed here: the appendices end the part before them.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#appendix
+appendix:
+  class: ks-appendix
+  forms: [div, heading]
+  interface:
+    numbering:
+      bind: class.numbering
+      accepts: ks-appendix@numbering
+      default: upper-alpha

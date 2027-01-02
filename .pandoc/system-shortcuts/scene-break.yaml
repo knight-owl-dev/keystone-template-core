@@ -1,0 +1,7 @@
+# A break between scenes. Empty, it prints `* * *`; with content, it prints that.
+#
+# @class scene-break (div, restricted)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#scene-break
+scene-break:
+  class: ks-scene-break
+  forms: [div]

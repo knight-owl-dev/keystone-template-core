@@ -1,0 +1,7 @@
+# Sets its paragraphs without a first-line indent.
+#
+# @class no-indent (div, restricted)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#no-indent
+no-indent:
+  class: ks-no-indent
+  forms: [div]

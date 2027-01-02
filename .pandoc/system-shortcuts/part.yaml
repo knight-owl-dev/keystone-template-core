@@ -1,0 +1,8 @@
+# Starts a part of the book at a `#` heading, with the chapters after it.
+#
+# @class part (heading, restricted)
+# @attr part : container.part - Not needed here: a part ends the one before it.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#part
+part:
+  class: ks-part
+  forms: [heading]

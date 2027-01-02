@@ -1,0 +1,11 @@
+# Keeps its content in an ODT only.
+#
+# @class odt-only : ifdef
+# @attr symbol (fixed) = odt
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#docx-only-epub-only-latex-only-odt-only
+odt-only:
+  class: ifdef
+  interface:
+    symbol:
+      bind: class.symbol
+      const: odt

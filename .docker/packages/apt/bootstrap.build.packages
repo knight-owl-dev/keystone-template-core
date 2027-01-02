@@ -1,0 +1,14 @@
+# bootstrap.build.packages — the toolchain install-texlive.sh and the release
+# installers need
+#
+# Installed in the Docker `base` stage, so nothing here is installed into the
+# final image. `README.md` in the directory above owns the row format and the
+# classes.
+
+ca-certificates  trusts the HTTPS hosts the build fetches from: the TeX Live snapshot and the releases
+gnupg            verifies the TeX Live repository signature
+gzip             unpacks the installer and release archives
+perl             install-tl and tlmgr are Perl programs
+tar              unpacks the installer and release archives
+wget             fetches the installer, the packages and the release tarballs
+xzdec            decompresses the package archives

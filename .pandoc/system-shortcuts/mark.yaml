@@ -1,0 +1,7 @@
+# Highlights text.
+#
+# @class mark (div, span, heading)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#mark
+mark:
+  class: ks-mark
+  forms: [div, span]

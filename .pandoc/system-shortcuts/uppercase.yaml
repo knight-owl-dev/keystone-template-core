@@ -1,0 +1,7 @@
+# Sets text in capitals. Code, math, notes and web addresses stay as typed.
+#
+# @class uppercase (div, span, heading)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#uppercase
+uppercase:
+  class: ks-uppercase
+  forms: [div, span]

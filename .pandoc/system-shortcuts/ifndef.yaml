@@ -1,0 +1,13 @@
+# Keeps its content only when none of the symbols is defined. The opposite of `ifdef`.
+#
+# @class ifndef (div, span, restricted)
+# @attr symbol (required) - A symbol, or several with spaces between.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#ifdef-ifndef
+ifndef:
+  class: ks-ifndef
+  forms: [div, span]
+  interface:
+    symbol:
+      bind: class.symbol
+      accepts: ks-ifndef@symbol
+      required: true

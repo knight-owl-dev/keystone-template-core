@@ -1,0 +1,12 @@
+/* nested-chapters.css — An EPUB in parts: headings keep their size       */
+/* Linked by settle-parts.lua, which moves a part's chapters, and every   */
+/* section, a level down so the contents nest. A reader sizes a heading   */
+/* by its level, so each takes the size of the level the author wrote,    */
+/* and a chapter in a part matches one outside.                           */
+
+section.level1 > h1,
+section.level2 > h2 { font-size: 2em; margin: 0.67em 0; }
+section.level3 > h3 { font-size: 1.5em; margin: 0.83em 0; }
+section.level4 > h4 { font-size: 1.17em; margin: 1em 0; }
+section.level5 > h5 { font-size: 1em; margin: 1.33em 0; }
+section.level6 > h6 { font-size: 0.83em; margin: 1.67em 0; }

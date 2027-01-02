@@ -1,0 +1,34 @@
+# A figure with an alignment, and room below its caption.
+#
+# @class aligned-figure (div, restricted)
+# @attr align : align.style = center - The alignment.
+# @attr caption-width : figure.caption-width - `full` lets the caption be as wide as the text.
+# @attr identifier - An id for cross-references; `#id` sets it too.
+# @attr space-after : vspace.size = none - The space below the figure.
+# @attr width : figure.width - The image's width: a length, or a whole percentage to 100.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#aligned-figure
+aligned-figure:
+  class: ks-align
+  forms: [div]
+  content: figure
+  interface:
+    align:
+      bind: class.style
+      accepts: ks-align@style
+      default: center
+    caption-width:
+      bind: figure.caption-width
+    identifier:
+      bind: figure.identifier
+    space-after:
+      bind: vspace.size
+      default: none
+    width:
+      bind: figure.width
+  # Only an aligned-figure gets the space: a bare `![](…)` renders through ks-figure
+  # untouched.
+  body: |
+    ::: figure
+    :::
+    ::: vspace
+    :::

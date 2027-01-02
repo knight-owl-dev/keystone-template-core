@@ -1,0 +1,42 @@
+# A quotation pulled out of the text: centered, large and italic, with optional rules and
+# an optional source.
+#
+# @class pullquote (div, restricted)
+# @attr align : align.style = center - The alignment.
+# @attr font-family : font.family - The font.
+# @attr font-size : font.size = large - The size.
+# @attr font-style : font.style = italic - The weight and slant; `normal` is upright.
+# @attr source - Who said it, a line of Markdown. It follows a dash.
+# @attr style : rule.style = plain - `ruled` draws a line above and below.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#pullquote
+pullquote:
+  class: ks-align
+  forms: [div]
+  interface:
+    align:
+      bind: class.style
+      accepts: ks-align@style
+      default: center
+    font-family:
+      bind: font.family
+    font-size:
+      bind: font.size
+      default: large
+    font-style:
+      bind: font.style
+      default: italic
+    source:
+      bind: optional-source.text
+    style:
+      bind: rule.style
+      default: plain
+  content: font
+  body: |
+    ::: rule
+    :::
+    ::: font
+    :::
+    ::: optional-source
+    :::
+    ::: rule
+    :::

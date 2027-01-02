@@ -1,0 +1,7 @@
+# Sets its content in a narrower block, indented on both sides.
+#
+# @class quote (div, restricted)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#quote
+quote:
+  class: ks-quote
+  forms: [div]

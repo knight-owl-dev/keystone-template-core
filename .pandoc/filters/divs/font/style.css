@@ -1,0 +1,4 @@
+.style-italic { font-style: italic; }
+.style-bold { font-weight: bold; }
+.style-bold-italic { font-style: italic; font-weight: bold; }
+.style-normal { font-style: normal; font-weight: normal; }

@@ -1,0 +1,18 @@
+# Enlarges the first letter of a chapter or a section. A div finds the letter itself;
+# a span, as in `[T]{.dropcap}`, says which.
+#
+# @class dropcap (div, span, restricted)
+# @attr font-family : font.family - A font for the letter alone.
+# @attr lines : integer(1..10) = 3 - How many lines tall the letter is.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#dropcap
+dropcap:
+  class: ks-dropcap
+  forms: [div, span]
+  interface:
+    font-family:
+      bind: class.font-family
+      accepts: ks-dropcap@font-family
+    lines:
+      bind: class.lines
+      accepts: ks-dropcap@lines
+      default: 3
