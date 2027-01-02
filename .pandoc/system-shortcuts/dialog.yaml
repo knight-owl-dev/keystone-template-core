@@ -1,0 +1,12 @@
+# Sets a bullet list as dialogue, each line opening with a dash.
+#
+# @class dialog (div)
+# @attr style : "default" | "hanging" - `hanging` indents wrapped lines under the speech.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#dialog
+dialog:
+  class: ks-dialog
+  forms: [div]
+  interface:
+    style:
+      bind: class.style
+      accepts: ks-dialog@style

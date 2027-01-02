@@ -1,0 +1,7 @@
+# Prints the credit each of the book's fonts asks for, or nothing where none does.
+#
+# @class font-credits (div, empty)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#font-credits
+font-credits:
+  class: ks-font-credits
+  forms: [div]

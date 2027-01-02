@@ -1,0 +1,7 @@
+# Starts a new page.
+#
+# @class pagebreak (div, empty)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#pagebreak
+pagebreak:
+  class: ks-pagebreak
+  forms: [div]

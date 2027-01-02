@@ -1,0 +1,37 @@
+% =====================================================================
+% appendix/macros.tex — The numbering of appendixes
+%
+% \appendix switches chapters (book, report, KOMA) or sections (article), so the
+% counter set here is that of the document's # headings,
+% \keystonetopleveldivision (keystone.lua). It is set globally, as \appendix is:
+% a marker inside a passage numbers every appendix after it.
+% =====================================================================
+% cspell:ignore ctrerr keystoneappendixletter
+\makeatletter
+\ExplSyntaxOn
+
+% Set appendix numbering to a counter format, #1: one from the handler's
+% allow-list (Alph, alph, Roman, roman, arabic), or \keystoneappendixletter below.
+\NewDocumentCommand \keystoneappendixnumbering { m }
+  {
+    \cs_gset:cpn { the \keystonetopleveldivision }
+      { \use:c {#1} { \keystonetopleveldivision } }
+  }
+
+% Set appendix numbering to letters LaTeX has no counter format for. #1 is the
+% letters in order, separated by \or. Running out of them is the error \Alph
+% gives past Z.
+\NewDocumentCommand \keystoneappendixletters { m }
+  {
+    \cs_gset:Npn \keystoneappendixletter ##1
+      {
+        \if_case:w \value {##1}
+          \or: #1
+        \else:
+          \@ctrerr
+        \fi:
+      }
+    \keystoneappendixnumbering { keystoneappendixletter }
+  }
+\ExplSyntaxOff
+\makeatother

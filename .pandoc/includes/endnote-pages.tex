@@ -1,0 +1,260 @@
+% =====================================================================
+% endnote-pages.tex — The pages a page of endnotes covers (PDF only)
+%
+% Input by keystone.lua ahead of endnotes.tex, which says where each note's mark, start and end are:
+%
+%   \__keystone_place_tops:      ahead of the first text
+%   \__keystone_place_mark:n     in the box note #1's mark is set in
+%   \__keystone_place_ahead:n    between paragraphs, ahead of note #1's text
+%   \__keystone_place_start:n    on that text's first line
+%   \__keystone_place_end:       after the last text
+%
+%   \keystonenotepages{<one page>}{<a range>}  prints, in a running head, the
+%                             pages the notes under it belong to, through
+%                             \keystonepagerange in either argument; nothing
+%                             over a page with no note. lib/notes/collection.lua
+%                             writes both.
+%
+% Where each lands is known once its page is set, so it goes through the .aux
+% file to the next run. What a note holds never matters: a page opens with the
+% note before unless the next one starts at its very top.
+% =====================================================================
+% cspell:ignore afterlastpage auxout cclv keystonenote keystonenotesend makecol tempswa
+\makeatletter
+\ExplSyntaxOn
+
+% ── Places ─────────────────────────────────────────────────────────────
+% \__keystone_place:n {<key>} saves the sheet, the page number and the position it
+% lands on, as {sheet}{number}{x}{y}. A table's head is set again on each page it
+% runs over, and a run-in heading's mark once in a box that is dropped: so every
+% setting writes, and the first to reach a page is kept.
+\cs_new_protected:Npn \__keystone_place:n #1
+  {
+    \pdfsavepos
+    \iow_shipout_e:Ne \@auxout
+      {
+        \token_to_str:N \keystone@placed {#1}
+          { \exp_not:N \int_use:N \exp_not:N \ReadonlyShipoutCounter }
+          { \exp_not:N \thepage }
+          { \exp_not:N \int_use:N \exp_not:N \pdflastxpos }
+          { \exp_not:N \int_use:N \exp_not:N \pdflastypos }
+      }
+  }
+
+% The .aux file calls this one, and is read outside expl3.
+\cs_new_protected:Npn \keystone@placed #1#2#3#4#5
+  {
+    \cs_if_exist:cF { g__keystone_place_ #1 _tl }
+      { \tl_gset:cn { g__keystone_place_ #1 _tl } { {#2} {#3} {#4} {#5} } }
+  }
+
+% LaTeX reads the .aux file again at the end, and asks for another run when
+% \if@tempswa says a label moved. A place that moved says so too.
+\AddToHook { enddocument/afterlastpage }
+  { \cs_set_eq:NN \keystone@placed \__keystone_compare_place:nnnnn }
+\cs_new_protected:Npn \__keystone_compare_place:nnnnn #1#2#3#4#5
+  {
+    \cs_if_exist:cF { g__keystone_seen_place_ #1 _tl }
+      {
+        \tl_new:c { g__keystone_seen_place_ #1 _tl }
+        \tl_if_eq:cnF { g__keystone_place_ #1 _tl } { {#2} {#3} {#4} {#5} }
+          { \legacy_if_set_true:n { @tempswa } }
+      }
+  }
+
+% What place #1 holds: zeros and no page number until a run has saved it, or when
+% the box it is in never reaches a page.
+\cs_new:Npn \__keystone_sheet:n #1 { \__keystone_read_place:Nn \use_i:nnnn {#1} }
+\cs_new:Npn \__keystone_page:n #1 { \__keystone_read_place:Nn \use_ii:nnnn {#1} }
+\cs_new:Npn \__keystone_x:n #1 { \__keystone_read_place:Nn \use_iii:nnnn {#1} sp }
+\cs_new:Npn \__keystone_y:n #1 { \__keystone_read_place:Nn \use_iv:nnnn {#1} sp }
+\cs_new:Npn \__keystone_read_place:Nn #1#2
+  {
+    \cs_if_exist:cTF { g__keystone_place_ #2 _tl }
+      { \exp_last_unbraced:Nv #1 { g__keystone_place_ #2 _tl } }
+      { #1 { 0 } { } { 0 } { 0 } }
+  }
+
+% ── The notes ──────────────────────────────────────────────────────────
+\NewMarkClass { keystonenote }
+\NewMarkClass { keystonenotesend }
+
+\cs_new_protected:Npn \__keystone_place_mark:n #1
+  { \__keystone_place:n { mark- #1 } }
+\cs_new_protected:Npn \__keystone_place_ahead:n #1
+  { \__keystone_place:n { ahead- #1 } }
+\cs_new_protected:Npn \__keystone_place_start:n #1
+  {
+    \InsertMark { keystonenote } {#1}
+    \__keystone_place:n { start- #1 }
+  }
+\cs_new_protected:Npn \__keystone_place_end:
+  {
+    \InsertMark { keystonenotesend } { done }
+    \__keystone_place:n { ahead-done }
+  }
+
+% Where each page's text starts, under any float, from the first with a note on.
+% In two columns the first is kept. A page of floats alone has none. \@makecol is
+% wrapped here, in the preamble: a class such as memoir brings one without LaTeX's
+% own hook, and packages copy the one they find when the document begins.
+\bool_new:N \g__keystone_place_tops_bool
+\cs_new_protected:Npn \__keystone_place_tops:
+  { \bool_gset_true:N \g__keystone_place_tops_bool }
+\cs_new_eq:NN \__keystone_make_column: \@makecol
+\cs_set_nopar:Npn \@makecol
+  {
+    \bool_if:NT \g__keystone_place_tops_bool
+      {
+        \vbox_set:Nn \@cclv
+          {
+            \__keystone_place:n { top- \__keystone_this_sheet: }
+            \vbox_unpack_drop:N \@cclv
+          }
+      }
+    \__keystone_make_column:
+  }
+
+% ── The running head ───────────────────────────────────────────────────
+\tl_new:N \l__keystone_page_range_tl
+\NewDocumentCommand \keystonenotepages { +m +m }
+  {
+    \group_begin:
+      \__keystone_find_first_note:
+      \tl_if_empty:NF \l__keystone_first_note_tl
+        {
+          \__keystone_find_pages:n { \LastMark { keystonenote } }
+          \tl_if_empty:NF \l__keystone_from_page_tl
+            { \__keystone_print_pages:nn {#1} {#2} }
+        }
+    \group_end:
+  }
+\cs_new_protected:Npn \__keystone_print_pages:nn #1#2
+  {
+    \tl_if_eq:NNTF \l__keystone_from_page_tl \l__keystone_to_page_tl
+      {
+        \tl_set_eq:NN \l__keystone_page_range_tl \l__keystone_from_page_tl
+        #1
+      }
+      {
+        \tl_set:Nn \l__keystone_page_range_tl
+          { \l__keystone_from_page_tl \textendash \l__keystone_to_page_tl }
+        #2
+      }
+  }
+
+% Protected, since a mark expands its text as it is set, before any head prints.
+\NewDocumentCommand \keystonepagerange { } { \l__keystone_page_range_tl }
+
+% The number the page being made takes among the sheets, once shipped.
+\cs_new:Npn \__keystone_this_sheet: { \int_eval:n { \ReadonlyShipoutCounter + 1 } }
+
+% \l__keystone_first_note_tl becomes the first note with text on the page, empty
+% with none. A page of floats alone has none, nor has one after the last note.
+%
+% It starts as the note the page before ended in.
+\tl_new:N \l__keystone_first_note_tl
+\tl_new:N \l__keystone_starting_note_tl % the first to start on the page
+\cs_new_protected:Npn \__keystone_find_first_note:
+  {
+    \tl_set:Ne \l__keystone_first_note_tl { \TopMark { keystonenote } }
+    \tl_set:Ne \l__keystone_starting_note_tl { \FirstMark { keystonenote } }
+    \bool_lazy_or:nnTF
+      { ! \cs_if_exist_p:c { g__keystone_place_top- \__keystone_this_sheet: _tl } }
+      { ! \tl_if_empty_p:e { \TopMark { keystonenotesend } } }
+      { \tl_clear:N \l__keystone_first_note_tl }
+      {
+        \tl_if_eq:NNTF \l__keystone_starting_note_tl \l__keystone_first_note_tl
+          { \__keystone_drop_ended_note: }
+          { \__keystone_skip_ended_note: }
+      }
+  }
+
+% For a page no note starts on. The note from the page before goes on here, unless
+% the notes end at the top of this one.
+\cs_new_protected:Npn \__keystone_drop_ended_note:
+  {
+    \bool_lazy_and:nnT
+      { ! \tl_if_empty_p:e { \FirstMark { keystonenotesend } } }
+      { \__keystone_if_at_page_top_p:n { ahead-done } }
+      { \tl_clear:N \l__keystone_first_note_tl }
+  }
+
+% For a page a note starts on. That note is the page's first when no note comes
+% before it, when the space ahead of it was left on the page before, or when it
+% opens this one.
+\cs_new_protected:Npn \__keystone_skip_ended_note:
+  {
+    \bool_lazy_any:nT
+      {
+        { \tl_if_empty_p:N \l__keystone_first_note_tl }
+        {
+          \int_compare_p:nNn
+            { \__keystone_sheet:n { ahead- \l__keystone_starting_note_tl } }
+            < { \__keystone_sheet:n { start- \l__keystone_starting_note_tl } }
+        }
+        { \__keystone_if_at_page_top_p:n { ahead- \l__keystone_starting_note_tl } }
+      }
+      { \tl_set_eq:NN \l__keystone_first_note_tl \l__keystone_starting_note_tl }
+  }
+
+% Whether place #1 is where this page's text starts, give or take a point.
+\prg_new_conditional:Npnn \__keystone_if_at_page_top:n #1 { p }
+  {
+    \bool_lazy_and:nnTF
+      {
+        \dim_compare_p:nNn { \__keystone_y:n {#1} + 1pt }
+          > { \__keystone_y:n { top- \__keystone_this_sheet: } }
+      }
+      {
+        \dim_compare_p:nNn { \__keystone_x:n {#1} - 1pt }
+          < { \__keystone_x:n { top- \__keystone_this_sheet: } }
+      }
+      { \prg_return_true: }
+      { \prg_return_false: }
+  }
+
+% \l__keystone_from_page_tl and \l__keystone_to_page_tl become the first and last
+% of the pages holding the marks of notes \l__keystone_first_note_tl to #1, empty
+% when none has a number. A note's number needn't follow its page: a long table
+% sets its foot ahead of its rows. A page number may carry a font, so it is kept as
+% written.
+\tl_new:N \l__keystone_from_page_tl
+\tl_new:N \l__keystone_to_page_tl
+\int_new:N \l__keystone_from_sheet_int
+\int_new:N \l__keystone_to_sheet_int
+\cs_new_protected:Npn \__keystone_find_pages:n #1
+  {
+    \tl_clear:N \l__keystone_from_page_tl
+    \tl_clear:N \l__keystone_to_page_tl
+    \int_step_inline:nnn { \l__keystone_first_note_tl } {#1}
+      { \__keystone_add_page:n { mark- ##1 } }
+  }
+
+\tl_new:N \l__keystone_page_tl
+\cs_new_protected:Npn \__keystone_add_page:n #1
+  {
+    \protected@edef \l__keystone_page_tl { \__keystone_page:n {#1} }
+    \tl_if_empty:NF \l__keystone_page_tl
+      { \exp_args:Ne \__keystone_widen_range:n { \__keystone_sheet:n {#1} } }
+  }
+\cs_new_protected:Npn \__keystone_widen_range:n #1
+  {
+    \bool_lazy_or:nnT
+      { \tl_if_empty_p:N \l__keystone_from_page_tl }
+      { \int_compare_p:nNn {#1} < { \l__keystone_from_sheet_int } }
+      {
+        \tl_set_eq:NN \l__keystone_from_page_tl \l__keystone_page_tl
+        \int_set:Nn \l__keystone_from_sheet_int {#1}
+      }
+    \bool_lazy_or:nnT
+      { \tl_if_empty_p:N \l__keystone_to_page_tl }
+      { \int_compare_p:nNn {#1} > { \l__keystone_to_sheet_int } }
+      {
+        \tl_set_eq:NN \l__keystone_to_page_tl \l__keystone_page_tl
+        \int_set:Nn \l__keystone_to_sheet_int {#1}
+      }
+  }
+
+\ExplSyntaxOff
+\makeatother

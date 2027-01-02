@@ -1,0 +1,71 @@
+% =====================================================================
+% multicol/macros.tex — Text in columns, set by the multicol package
+% =====================================================================
+\usepackage{multicol}
+
+\makeatletter
+\ExplSyntaxOn
+
+% The package can't divide a page that already has two columns. There the text
+% flows in the page's columns. A box on the page, such as an aside, can still be
+% divided.
+\bool_new:N \l__keystone_page_columns_bool
+
+\NewDocumentEnvironment { keystonecolumns } { m }
+  {
+    \par % TeX tells it's in a box only between paragraphs
+    \bool_set:Nn \l__keystone_page_columns_bool
+      { \legacy_if_p:n { @twocolumn } && ! \mode_if_inner_p: }
+    \bool_if:NTF \l__keystone_page_columns_bool
+      {
+        % The package's column breaks use a penalty of its own, which LaTeX takes
+        % for a float. A page break's starts the next column.
+        \cs_set_eq:NN \@Mv \@M
+      }
+      { \begin { multicols } {#1} }
+  }
+  {
+    \bool_if:NTF \l__keystone_page_columns_bool
+      { \par }
+      { \end { multicols } }
+  }
+
+% multicol starts a page when less than \premulticols is left, even under a
+% heading.
+\AddToHook { env/multicols/before }
+  {
+    \keystonekeepheldheading
+    \keystonekeeproom { \premulticols }
+  }
+
+% Where the columns fit a page but their footnote doesn't, multicol leaves the
+% page as tall as all its columns together, and the text after them runs off its
+% foot. This puts the page's height back. A box has no page to put back, and
+% inside other columns the height is theirs.
+%
+% The package also counts a note's height once for each column, so the part of a
+% note that goes on to this page has taken that many times its room.
+% https://github.com/latex3/latex2e/issues/2362
+\int_new:N \g__keystone_columns_int % in the columns that just ended
+\AddToHook { env/multicols/end }
+  { \int_gset:Nn \g__keystone_columns_int { \col@number } }
+\AddToHook { env/multicols/after }
+  {
+    \bool_lazy_all:nT
+      {
+        { ! \mode_if_inner_p: }
+        { \int_compare_p:nNn { \col@number } = { 1 } }
+        { \dim_compare_p:nNn { \vsize } > { \@colroom } }
+      }
+      {
+        \dim_compare:nNnT { \pagegoal } < { \maxdimen }
+          {
+            \dim_gset:Nn \pagegoal
+              { \@colroom - ( \vsize - \pagegoal ) / \g__keystone_columns_int }
+          }
+        \dim_gset:Nn \vsize { \@colroom }
+      }
+  }
+
+\ExplSyntaxOff
+\makeatother

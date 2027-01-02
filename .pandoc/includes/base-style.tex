@@ -1,0 +1,446 @@
+% =====================================================================
+% base-style.tex — Common LaTeX macros for Pandoc output
+% This file is included via --include-in-header and defines general-
+% purpose macros. Div-specific macros are co-located with their
+% handlers in filters/divs/ and auto-injected by divs-render.lua.
+%
+% Keystone's LaTeX is in expl3, LaTeX's own programming layer (texdoc
+% interface3). In it, spaces and line ends print nothing, and ~ is a space.
+%
+% This file is part of the Keystone project layout.
+% =====================================================================
+% cspell:ignore afterheading afterindent colroom lastfoot mpfn toclevel
+\makeatletter
+\ExplSyntaxOn
+
+% =====================================================================
+% Shortcuts for common symbols
+%
+% Expandable, as a heading's bookmark needs what they stand for.
+% ====================================================================
+\NewExpandableDocumentCommand \tick { } { \ding { 51 } }  % ✔
+\NewExpandableDocumentCommand \cross { } { \ding { 55 } } % ✘
+
+% =====================================================================
+% Note separator — the comma note-marks.lua sets between adjacent note
+% marks, set as the marks around it are: \__keystone_note_mark:n sets the
+% class's footnote mark, and endnotes.tex points it at an endnote's.
+%
+% Only where text is typeset: a contents entry, list-of-tables entry or
+% running head copies its text with \protect switched off, so the
+% separator expands to nothing there, as the notes it parts are left out.
+% A bookmark is hyperref's copy, so hyperref is told the same; the
+% template loads it after this file.
+% =====================================================================
+\NewExpandableDocumentCommand \keystonenoteseparator { }
+  {
+    \__keystone_if_typeset:T
+      { \__keystone_keep_space_factor:n { \__keystone_note_mark:n { , } } }
+  }
+\AtBeginDocument
+  {
+    \pdfstringdefDisableCommands
+      { \cs_set_eq:NN \keystonenoteseparator \prg_do_nothing: }
+  }
+
+\prg_new_conditional:Npnn \__keystone_if_typeset: { T }
+  {
+    \cs_if_eq:NNTF \protect \@typeset@protect
+      { \prg_return_true: }
+      { \prg_return_false: }
+  }
+
+\cs_new_protected:Npn \__keystone_note_mark:n #1
+  {
+    \group_begin:
+      \tl_set:Nn \@thefnmark {#1}
+      \@makefnmark
+    \group_end:
+  }
+
+% The space factor is kept across a mark, as LaTeX keeps it across a footnote's, so
+% a sentence ending in notes keeps its wider space.
+\int_new:N \l__keystone_kept_space_factor_int
+\cs_new_protected:Npn \__keystone_keep_space_factor:n #1
+  {
+    \mode_if_horizontal:TF
+      {
+        \int_set:Nn \l__keystone_kept_space_factor_int { \spacefactor }
+        #1
+        \spacefactor = \l__keystone_kept_space_factor_int
+      }
+      {#1}
+  }
+
+% =====================================================================
+% Heading notes — the mark and text of a heading's note, set after it
+% (finalize-confined.lua) in place of Pandoc's pair. The mark is left out of the
+% heading's copies as the separator is.
+%
+% A run-in heading is typeset once its paragraph starts, after its notes' texts.
+% Pandoc's mark saves its number and link as \pandoc@fn@<id>, so whichever comes
+% second finds them: a text finding none sets the mark in a box that is dropped,
+% and a mark finding them prints that number, linked to that text.
+% =====================================================================
+\NewExpandableDocumentCommand \keystoneheadingnotemark { m }
+  {
+    \__keystone_if_typeset:T
+      {
+        \cs_if_exist:cTF { pandoc@fn@ #1 }
+          {
+            \use:c { pandoc@fn@ #1 }
+            \__keystone_saved_note_mark:
+          }
+          { \__keystone_new_note_mark:n {#1} }
+      }
+  }
+
+% A heading keeps with what follows through \if@nobreak, which a table or a code
+% block in a text clears for the whole document: a text saves it, and the end of
+% the texts restores it.
+%
+% \pandocfootnotetext comes last, as it reads the text that follows.
+\bool_new:N \l__keystone_restore_nobreak_bool
+\NewDocumentCommand \keystoneheadingnotetext { m }
+  {
+    \legacy_if:nT { @nobreak }
+      { \bool_set_true:N \l__keystone_restore_nobreak_bool }
+    \cs_if_exist:cF { pandoc@fn@ #1 }
+      { \hbox_set:Nn \l_tmpa_box { \__keystone_new_note_mark:n {#1} } }
+    \pandocfootnotetext {#1}
+  }
+\NewDocumentCommand \keystoneheadingnotesend { }
+  {
+    \bool_if:NT \l__keystone_restore_nobreak_bool
+      {
+        \legacy_if_gset_true:n { @nobreak }
+        \bool_set_false:N \l__keystone_restore_nobreak_bool
+      }
+    \nobreak
+  }
+
+% Pandoc's mark, counted as \footnote counts: in a minipage, an aside say, by
+% its counter, where Pandoc's steps the page's. \@mpfn names the counter.
+\cs_new_protected:Npn \__keystone_new_note_mark:n #1
+  {
+    \group_begin:
+      \str_if_eq:eeF { \@mpfn } { footnote }
+        {
+          \cs_set_eq:Nc \c@footnote { c@ \@mpfn }
+          \cs_set_eq:NN \thefootnote \thempfn
+        }
+      \pandocfootnotemark {#1}
+    \group_end:
+  }
+
+% \@footnotemark without hyperref's step, which would link to an anchor of its
+% own.
+\cs_new_protected:Npn \__keystone_saved_note_mark:
+  {
+    \mode_leave_vertical:
+    \__keystone_keep_space_factor:n
+      {
+        \nobreak
+        \cs_if_exist:NTF \Hy@footnote@currentHref
+          {
+            \hyper@linkstart { link } { \Hy@footnote@currentHref }
+            \@makefnmark
+            \hyper@linkend
+          }
+          { \@makefnmark }
+      }
+  }
+
+% An author's own LaTeX may wrap a note in soul's \st, \ul or \hl, which take a macro
+% with its argument only when it's registered, and can't set a bookmark, which takes
+% its text plain. A caption's or a table's note leaves Pandoc's mark.
+\AtBeginDocument
+  {
+    \pdfstringdefDisableCommands
+      { \cs_set_eq:NN \keystoneheadingnotemark \use_none:n }
+    \cs_if_exist:NT \soulregister
+      {
+        \pdfstringdefDisableCommands
+          {
+            \cs_set_eq:NN \st \use:n
+            \cs_set_eq:NN \ul \use:n
+            \cs_set_eq:NN \hl \use:n
+          }
+        \soulregister { \keystoneheadingnotemark } { 7 }
+        \soulregister { \pandocfootnotemark } { 7 }
+      }
+  }
+
+% =====================================================================
+% Author notes — LaTeX's \author stops at a second paragraph, one in a note
+% included; its \title takes any number. This is LaTeX's own \author, declared as
+% \title is (latex.ltx, 2026-11-01). A class with an \author of its own keeps it.
+%
+% \DeclareRobustCommand makes two commands: \author only calls the one that does the
+% work, whose name ends in a space. The class's own can replace either.
+% =====================================================================
+\cs_new_nopar:Npe \__keystone_latex_author: { \exp_not:N \protect \exp_not:c { author ~ } }
+\DeclareRobustCommand* \__keystone_latex_author:n [1] { \gdef \@author {#1} }
+\bool_lazy_and:nnT
+  { \cs_if_eq_p:NN \author \__keystone_latex_author: }
+  { \cs_if_eq_p:cc { author ~ } { __keystone_latex_author:n ~ } }
+  { \DeclareRobustCommand \author [1] { \gdef \@author {#1} } }
+
+% =====================================================================
+% Thanks notes — the text of a note in the thanks (finalize-confined.lua),
+% given in the preamble. \thanks sets the thanks as a note when \maketitle prints
+% \@thanks, and the mark takes its number there; the texts follow in \@thanks. A
+% \thanks written by hand ahead of them finds no mark yet and leaves them for the
+% next.
+% =====================================================================
+\tl_new:N \g__keystone_thanks_texts_tl
+\tl_new:N \g__keystone_thanks_id_tl % the last text's
+\NewDocumentCommand \keystonethanksnotetext { m +m }
+  {
+    \tl_gset:Nn \g__keystone_thanks_id_tl {#1}
+    \tl_gput_right:Nn \g__keystone_thanks_texts_tl
+      { \pandocfootnotetext {#1} {#2} }
+  }
+\AddToHook { cmd/thanks/after }
+  {
+    \tl_if_empty:NF \g__keystone_thanks_texts_tl
+      { \tl_gput_right:Nn \@thanks { \__keystone_set_thanks_texts: } }
+  }
+\cs_new_protected:Npn \__keystone_set_thanks_texts:
+  {
+    \cs_if_exist:cT { pandoc@fn@ \g__keystone_thanks_id_tl }
+      {
+        \g__keystone_thanks_texts_tl
+        \tl_gclear:N \g__keystone_thanks_texts_tl
+      }
+  }
+
+% =====================================================================
+% Held headings — a heading a class runs into its paragraph is held until
+% that paragraph starts. LaTeX's lists set a held one before they open; a
+% box that doesn't loses it or sets it twice, so its environment opens with
+% \keystonesetheldheading. lib/held-headings.lua calls it after a heading
+% that ends what holds it. A box that keeps with a display heading ahead of
+% it opens with \keystonekeepheldheading, which keeps it with a held one too.
+% A box that breaks the page when too little is left adds
+% \keystonekeeproom, or it strands the heading there.
+% =====================================================================
+\NewDocumentCommand \keystonesetheldheading { }
+  { \__keystone_if_heading_held:T { \__keystone_set_held_heading: } }
+
+% \@afterheading keeps what comes next with the heading, up to the paragraph
+% opening it, whose indent stays: the heading had a line of its own.
+\NewDocumentCommand \keystonekeepheldheading { }
+  {
+    \__keystone_if_heading_held:T
+      {
+        \__keystone_set_held_heading:
+        \nobreak
+        \legacy_if_set_true:n { @afterindent }
+        \@afterheading
+      }
+  }
+
+\cs_new_protected:Npn \__keystone_set_held_heading:
+  {
+    \mode_leave_vertical:
+    \par
+  }
+
+% \if@noskipsec stays on when a group that ends, a quote's or a cell's, takes
+% the heading held in \everypar with it: with none there, it is turned off.
+\prg_new_protected_conditional:Npnn \__keystone_if_heading_held: { T }
+  {
+    \legacy_if:nTF { @noskipsec }
+      {
+        \tl_if_empty:eTF { \the \everypar }
+          {
+            \legacy_if_gset_false:n { @noskipsec }
+            \prg_return_false:
+          }
+          { \prg_return_true: }
+      }
+      { \prg_return_false: }
+  }
+
+% \keystonekeeproom{<length>} breaks the page ahead of a heading with less than
+% that left under it. A page about to overfull breaks where it last could,
+% ahead of the heading, so the length is set and taken back around a break.
+% \pageshrink is added since shrinking would fit the length in, and a penalty
+% closes since a glue counts toward the page only once one follows.
+% Not in a box, which starts no page: a break there would part the two when the
+% box splits.
+\dim_new:N \l__keystone_room_dim
+\NewDocumentCommand \keystonekeeproom { m }
+  {
+    \bool_lazy_and:nnT { ! \mode_if_inner_p: } { \legacy_if_p:n { @nobreak } }
+      {
+        \par
+        \nobreak
+        \dim_set:Nn \l__keystone_room_dim { #1 + \pageshrink }
+        \skip_vertical:n { \l__keystone_room_dim }
+        \penalty 9999 \scan_stop:
+        \skip_vertical:n { -\l__keystone_room_dim }
+        \nobreak
+      }
+  }
+\ExplSyntaxOff
+
+% =====================================================================
+% Figure captions — consistent formatting for all LaTeX figures
+%
+% Applies to every \caption{} call, whether from bare ![alt](img) or
+% from the figure handler's \begin{figure}. Loaded here (global)
+% rather than in the handler because standalone images benefit too.
+% =====================================================================
+\usepackage[font=small, labelfont=bf, skip=8pt]{caption}
+
+% =====================================================================
+% Code block styling — structural layout
+%
+% This file owns the structural presentation of code blocks: line
+% breaking, font size, and the snugshade box. Per-theme colors
+% (shadecolor) are injected separately by the code-theme registry
+% (filters/code-themes/*/style.tex via lib/code/themes.lua).
+%
+% Together they form a complete code block:
+%   base-style.tex  → shape: breaklines, small font, snugshade box
+%   style.tex       → paint: \definecolor{shadecolor}{RGB}{...}
+%
+% fvextra extends fancyvrb with breaklines support. Loaded here (not
+% in base-packages.tex) because it serves code block configuration —
+% the \fvset call below depends on it, and the two belong together.
+%
+% framed provides snugshade (used by the Shaded renewal below). Pandoc
+% only loads framed when a theme has an explicit backgroundColor; themes
+% with no background (pygments, monochrome, haddock) skip it. Loading
+% unconditionally here ensures snugshade is always available.
+%
+% Deferred with \AtBeginDocument because Pandoc's highlighting-macros
+% (which define Shaded) appear after header-includes in the LaTeX
+% template. Guarded with \cs_if_exist:NT because Pandoc only emits
+% highlighting-macros when the document contains code blocks.
+% =====================================================================
+\usepackage{fvextra}
+\usepackage{framed}
+\ExplSyntaxOn
+\AtBeginDocument
+  {
+    \cs_if_exist:NT \Shaded
+      {
+        \fvset { breaklines = true }
+        \RenewDocumentEnvironment { Shaded } { }
+          {
+            \begin { snugshade }
+            \small
+          }
+          { \end { snugshade } }
+      }
+  }
+
+% Sets a code theme's colors, #1, its style.tex: deferred and guarded as above.
+\NewDocumentCommand \keystonecodetheme { +m }
+  { \AtBeginDocument { \cs_if_exist:NT \Shaded {#1} } }
+
+% =====================================================================
+% Table-of-contents depth — offset for the top heading
+%
+% toc-depth is authored in heading levels (# = level 1), the same depth in
+% every format (see pandoc.yaml). LaTeX counts a \chapter as level 0 and a
+% \section as 1, so where # is a chapter tocdepth is one lower for the same
+% author depth. keystone.lua defines \keystonetopleveldivision, chapter or
+% section, and hyperref \toclevel@<name>, its level.
+%
+% Hooked on \tableofcontents, not \AtBeginDocument: Pandoc emits
+% \setcounter{tocdepth} in the body just before \tableofcontents — after
+% \AtBeginDocument fires — so an earlier adjustment would be overwritten.
+% =====================================================================
+\AddToHook { cmd/tableofcontents/before }
+  {
+    \addtocounter { tocdepth }
+      { \int_eval:n { \use:c { toclevel@ \keystonetopleveldivision } - 1 } }
+  }
+
+% =====================================================================
+% Links to unnumbered headings
+%
+% KOMA sets a starred section without the anchor hyperref gives one in the
+% standard classes, so its contents entry, its bookmark and every link to it
+% open at the last anchor before it. KOMA gives a starred chapter its own.
+% =====================================================================
+\cs_if_exist:NT \AddtoDoHook
+  {
+    \cs_new_protected:Npn \__keystone_anchor_starred:n #1
+      { \IfSectionCommandStyleIs {#1} { section } { \phantomsection } { } }
+    \AddtoDoHook { heading/branch/star } { \__keystone_anchor_starred:n }
+  }
+
+% =====================================================================
+% Citations with no bibliography
+%
+% Pandoc's template defines \citeproc only where the book lists a source, but
+% a citation whose key isn't found is set with it too. What it cites has no
+% entry to link to, so the text stands alone.
+% =====================================================================
+\AtBeginDocument
+  {
+    \ProvideExpandableDocumentCommand \citeproctext { } { }
+    \ProvideExpandableDocumentCommand \citeproc { m +m } {#2}
+  }
+
+% =====================================================================
+% Tables in columns
+%
+% longtable, which Pandoc sets every table with, breaks pages itself and
+% refuses to run in columns. There the table is set in a box first, then given
+% to the page: it breaks between rows, but its header isn't repeated.
+%
+% In a box longtable's page routine never runs, so what that does at the end is
+% done here: \LT@end@pen, the penalty calling it, forbids a break instead, and
+% the closing rule follows. longtable also measures the page: what is on it, to
+% start a table on the next one, and the room left, which it sets for the whole
+% document. The box has no page to measure, so there the first is nothing and
+% the second a register of its own.
+% =====================================================================
+\box_new:N \l__keystone_table_box
+\dim_new:N \g__keystone_table_room_dim
+\bool_new:N \l__keystone_table_in_columns_bool % on inside the box alone
+
+\AddToHook { env/longtable/before }
+  {
+    \bool_lazy_or:nnT
+      { \int_compare_p:nNn \col@number > { 1 } }
+      { \legacy_if_p:n { @twocolumn } }
+      { \__keystone_open_table_box: }
+  }
+\AddToHook { env/longtable/after }
+  { \bool_if:NT \l__keystone_table_in_columns_bool { \__keystone_close_table_box: } }
+
+\cs_new_protected:Npn \__keystone_open_table_box:
+  {
+    \par
+    \vbox_set:Nw \l__keystone_table_box
+      \bool_set_true:N \l__keystone_table_in_columns_bool
+      \cs_set:Npn \LT@end@pen { -\@M \__keystone_table_foot: }
+      \cs_set_eq:NN \pagetotal \c_zero_dim
+      \cs_set_eq:NN \@colroom \g__keystone_table_room_dim
+      \int_set:Nn \col@number { 1 }
+      \legacy_if_set_false:n { @twocolumn }
+  }
+\cs_new_protected:Npn \__keystone_close_table_box:
+  {
+    \vbox_set_end:
+    \vbox_unpack_drop:N \l__keystone_table_box
+  }
+
+% The last footer, or the one every page ends with, as longtable chooses; that
+% one is copied, since longtable measures it again after.
+\cs_new_protected:Npn \__keystone_table_foot:
+  {
+    \box_if_empty:NTF \LT@lastfoot
+      { \box_use:N \LT@foot }
+      { \box_use_drop:N \LT@lastfoot }
+  }
+
+\ExplSyntaxOff
+\makeatother

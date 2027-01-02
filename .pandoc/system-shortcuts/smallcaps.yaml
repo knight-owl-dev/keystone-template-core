@@ -1,0 +1,7 @@
+# Sets text in small caps.
+#
+# @class smallcaps (div, span, heading)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#smallcaps
+smallcaps:
+  class: ks-smallcaps
+  forms: [div, span]

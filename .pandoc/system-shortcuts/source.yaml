@@ -1,0 +1,13 @@
+# The source of a quotation, aligned right.
+#
+# @class source (div, empty)
+# @attr text (required) - Who said it, a line of Markdown. It follows a dash.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#source
+source:
+  class: ks-source
+  forms: [div]
+  interface:
+    text:
+      bind: class.content
+      accepts: nonblank
+      required: true

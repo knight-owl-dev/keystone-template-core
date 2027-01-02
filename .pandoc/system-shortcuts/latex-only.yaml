@@ -1,0 +1,11 @@
+# Keeps its content in a PDF only.
+#
+# @class latex-only : ifdef
+# @attr symbol (fixed) = latex
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#docx-only-epub-only-latex-only-odt-only
+latex-only:
+  class: ifdef
+  interface:
+    symbol:
+      bind: class.symbol
+      const: latex

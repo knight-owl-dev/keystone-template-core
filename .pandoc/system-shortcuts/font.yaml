@@ -1,0 +1,24 @@
+# Sets a font, a size or a style, in any combination.
+#
+# @class font (div, span)
+# @attr family : font-family - The font.
+# @attr size : font-size - The size.
+# @attr style - The weight and slant.
+# | "italic"
+# | "bold"
+# | "bold-italic"
+# | "normal" - Upright, in the regular weight.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#font
+font:
+  class: ks-font
+  forms: [div, span]
+  interface:
+    family:
+      bind: class.family
+      accepts: ks-font@family
+    size:
+      bind: class.size
+      accepts: ks-font@size
+    style:
+      bind: class.style
+      accepts: ks-font@style

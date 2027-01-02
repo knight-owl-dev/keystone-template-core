@@ -1,0 +1,17 @@
+# Picks the value of a mark that a running head shows, on a page that sets more than one.
+# It goes in header or footer text, around the marks.
+#
+# @class show (span)
+# @attr value (required) - The value to show.
+# | "first" - The first set on the page.
+# | "last" - The last set on the page.
+# | "top" - The one in effect as the page begins.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#show
+show:
+  class: ks-show
+  forms: [span]
+  interface:
+    value:
+      bind: class.value
+      accepts: ks-show@value
+      required: true

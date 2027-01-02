@@ -1,0 +1,16 @@
+# An image with a width, and its alt text as the caption.
+#
+# @class figure (div)
+# @attr caption-width : "full" - `full` lets the caption be as wide as the text.
+# @attr width - A length, as `5cm`, or a whole percentage to 100, as `50%`.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#figure
+figure:
+  class: ks-figure
+  forms: [div]
+  interface:
+    caption-width:
+      bind: class.caption-width
+      accepts: ks-figure@caption-width
+    width:
+      bind: class.width
+      accepts: ks-figure@width

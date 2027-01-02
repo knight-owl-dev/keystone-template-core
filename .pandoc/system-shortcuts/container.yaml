@@ -1,0 +1,12 @@
+# Groups what it holds and prints nothing of its own.
+#
+# @class container (div, span, heading)
+# @attr part : "none" - `none` takes a `#` heading out of the part before it.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#container
+container:
+  class: ks-container
+  forms: [div, span, heading]
+  interface:
+    part:
+      bind: class.part
+      accepts: [none]

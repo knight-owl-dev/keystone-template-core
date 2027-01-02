@@ -1,0 +1,20 @@
+# Adds vertical space.
+#
+# @class vspace (div, empty)
+# @attr size (required) - How much space.
+# | "none"
+# | "tiny"
+# | "small"
+# | "medium"
+# | "large"
+# | "huge"
+# | text - A length, as `1.5em`.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#vspace
+vspace:
+  class: ks-vspace
+  forms: [div]
+  interface:
+    size:
+      bind: class.size
+      accepts: ks-vspace@size
+      required: true

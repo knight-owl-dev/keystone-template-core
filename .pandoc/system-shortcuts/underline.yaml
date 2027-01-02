@@ -1,0 +1,7 @@
+# Underlines text.
+#
+# @class underline (div, span, heading)
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#underline
+underline:
+  class: ks-underline
+  forms: [div, span]

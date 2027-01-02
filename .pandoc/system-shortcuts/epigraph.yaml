@@ -1,0 +1,35 @@
+# A quotation that opens a chapter: narrow and italic, with an optional source.
+#
+# @class epigraph (div)
+# @attr font-family : font.family - The font.
+# @attr font-size : font.size - The size.
+# @attr font-style : font.style = italic - The weight and slant; `normal` is upright.
+# @attr source - Who said it, a line of Markdown. It follows a dash.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#epigraph
+epigraph:
+  # The font is outermost, so its \begingroup stays outside the quote environment: a
+  # RawBlock ahead of the content in a LaTeX list indents the paragraph. The source is
+  # inside the quote, so it aligns to the quote's edge, not the page's.
+  class: ks-font
+  forms: [div]
+  interface:
+    font-family:
+      bind: class.family
+      accepts: ks-font@family
+    font-size:
+      bind: class.size
+      accepts: ks-font@size
+    font-style:
+      bind: class.style
+      accepts: ks-font@style
+      default: italic
+    source:
+      bind: optional-source.text
+  content: slot
+  body: |
+    ::: quote
+    ::: slot
+    :::
+    ::: optional-source
+    :::
+    :::

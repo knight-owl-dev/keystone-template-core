@@ -1,0 +1,17 @@
+# Aligns the text inside it.
+#
+# @class align (div)
+# @attr style - The alignment.
+# | "left"
+# | "center"
+# | "right"
+# | "justified"
+# | "normal" - As the text around it.
+# @see https://keystone.knight-owl.dev/shortcuts/reference/#align
+align:
+  class: ks-align
+  forms: [div]
+  interface:
+    style:
+      bind: class.style
+      accepts: ks-align@style
